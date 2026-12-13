@@ -1,0 +1,14 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Acceso 2FA</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#0b1220;color:#e5e9f0;display:grid;place-items:center;min-height:100vh;margin:0}
+main{background:#131c2e;border:1px solid #243049;border-radius:12px;padding:2rem;width:min(460px,92vw)}
+h1{font-size:1.3rem;margin:0 0 1rem}label{display:block;margin:.8rem 0 .2rem;font-size:.9rem}
+input{width:100%;box-sizing:border-box;padding:.6rem;border-radius:8px;border:1px solid #33425f;background:#0b1220;color:inherit}
+button{margin-top:1rem;width:100%;padding:.7rem;border:0;border-radius:8px;background:#3b82f6;color:#fff;font-weight:600;cursor:pointer}
+a{color:#7fb0ff}.error{background:#4a1d24;padding:.5rem .7rem;border-radius:8px;margin-bottom:.8rem}
+code{background:#0b1220;padding:.1rem .3rem;border-radius:4px;word-break:break-all}
+table{width:100%;font-size:.75rem;border-collapse:collapse}td,th{padding:.25rem;border-bottom:1px solid #243049;text-align:left}
+.steps{font-size:.8rem;color:#8fa0c0;margin-bottom:1rem}
+</style></head><body><main>{% with m=get_flashed_messages(with_categories=true) %}{% for c,t in m %}<div class="{{c}}">{{t}}</div>{% endfor %}{% endwith %}
+{% block body %}{% endblock %}</main></body></html>
