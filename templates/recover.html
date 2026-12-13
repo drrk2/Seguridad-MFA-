@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block body %}
+<div class="steps">Paso 2 de 2 · Recuperación</div><h1>Código de recuperación</h1>
+<form method="post"><input type="hidden" name="csrf" value="{{csrf}}">
+<input name="code" maxlength="11" required autofocus autocomplete="off" placeholder="XXXXX-XXXXX">
+<button>Entrar</button></form><p><a href="{{url_for('verify')}}">Volver al código de la app</a></p>{% endblock %}

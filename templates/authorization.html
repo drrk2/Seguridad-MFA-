@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block cls %}wide{% endblock %}{% block body %}
+<h1>{{a.title}} <span class="badge {{a.status}}">{{a.status}}</span></h1>
+<table><tr><th>Cliente</th><td>{{client}}</td></tr><tr><th>Alcance</th><td style="white-space:pre-wrap">{{a.scope}}</td></tr>
+<tr><th>Activos</th><td style="white-space:pre-wrap">{{a.assets}}</td></tr>
+<tr><th>Ventana (UTC)</th><td>{{a.window_start|dt}} → {{a.window_end|dt}}</td></tr>
+<tr><th>Contacto de emergencia</th><td>{{a.emergency_contact}}</td></tr>
+<tr><th>Creada</th><td>{{a.ts|dt}} por {{names.get(a.created_by,'?')}}</td></tr>
+{% if a.decided_by %}<tr><th>Decisión</th><td>{{names.get(a.decided_by,'?')}} · {{a.decided_ts|dt}}</td></tr>{% endif %}
+<tr><th>Hash de términos</th><td><code>{{a.terms_hash}}</code></td></tr></table>
+{% if now > a.window_end %}<p class="error">La ventana de trabajo ya terminó.</p>{% endif %}
+{% if can_decide %}<h3>Decisión</h3><form method="post" action="{{url_for('authorization_decide',aid=a.id)}}"><input type="hidden" name="csrf" value="{{csrf}}">
+<label>Confirma con tu contraseña</label><input type="password" name="password" required autocomplete="current-password">
+<div class="row"><button name="decision" value="accepted">Aceptar</button><button name="decision" value="rejected" class="danger">Rechazar</button></div></form>{% endif %}
+{% if can_revoke %}<form method="post" action="{{url_for('authorization_revoke',aid=a.id)}}"><input type="hidden" name="csrf" value="{{csrf}}"><button class="danger">Revocar</button></form>{% endif %}
+{% endblock %}

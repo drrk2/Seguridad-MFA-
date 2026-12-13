@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block cls %}wide{% endblock %}{% block body %}
+<h1>Usuarios</h1>
+<table><tr><th>Usuario</th><th>Rol</th><th>Cliente</th><th>2FA</th><th>Bloqueado hasta</th><th></th></tr>
+{% for r in rows %}<tr><td>{{r.username}}</td><td>{{r.role}}</td><td>{{r.client or ''}}</td><td>{{'sí' if r.totp_confirmed else 'no'}}</td><td>{% if r.locked_until %}{{r.locked_until|dt}}{% endif %}</td><td>
+<form class="inline" method="post" action="{{url_for('admin_reset2fa',uid=r.id)}}"><input type="hidden" name="csrf" value="{{csrf}}"><button class="inline secondary">Reiniciar 2FA</button></form>
+<form class="inline" method="post" action="{{url_for('admin_unlock',uid=r.id)}}"><input type="hidden" name="csrf" value="{{csrf}}"><button class="inline secondary">Desbloquear</button></form></td></tr>{% endfor %}</table>
+<h3>Nuevo usuario</h3><form method="post" action="{{url_for('admin_users')}}"><input type="hidden" name="csrf" value="{{csrf}}">
+<label>Usuario</label><input name="username" minlength="3" maxlength="32" required>
+<label>Contraseña inicial (mín. 12)</label><input type="password" name="password" minlength="12" required autocomplete="new-password">
+<label>Rol</label><select name="role" required>{% for r in roles %}<option value="{{r}}">{{r}}</option>{% endfor %}</select>
+<label>Cliente (solo roles de cliente)</label><select name="client_id"><option value="">—</option>{% for c in clients %}<option value="{{c.id}}">{{c.name}}</option>{% endfor %}</select>
+<button>Crear</button></form>
+{% endblock %}

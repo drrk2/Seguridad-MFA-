@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block cls %}wide{% endblock %}{% block body %}
+<h1>Cadena de custodia</h1>
+{% if me.role in ('forensic','sim_admin') %}<p><a class="btn" href="{{url_for('custody_new')}}">Registrar evidencia</a></p>{% endif %}
+<table><tr><th>Caso</th><th>Cliente</th><th>Archivo</th><th>SHA-256</th><th>Custodio</th><th>Fecha</th></tr>
+{% for r in rows %}<tr><td><a href="{{url_for('custody_view',eid=r.id)}}">{{r.case_ref}}</a></td><td>{{r.client}}</td><td>{{r.filename}}</td><td><code>{{r.sha256[:16]}}…</code></td><td>{{r.custodian}}</td><td>{{r.ts|dt}}</td></tr>
+{% else %}<tr><td colspan="6">Sin evidencias.</td></tr>{% endfor %}</table>
+{% endblock %}

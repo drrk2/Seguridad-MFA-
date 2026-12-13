@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block cls %}wide{% endblock %}{% block body %}
+<h1>{{d.title}} <span class="badge">v{{d.version}}</span></h1>
+<p>Cliente: <b>{{client}}</b> · Archivo: {{d.filename}} · {{d.size}} B · {{d.ts|dt}}</p>
+<p>SHA-256: <code>{{d.sha256}}</code></p>
+<div class="row"><a class="btn" href="{{url_for('deliverable_download',did=d.id)}}">Descargar</a>
+{% if me.role in ('client_admin','client_reader') and not acked %}<form method="post" action="{{url_for('deliverable_ack',did=d.id)}}"><input type="hidden" name="csrf" value="{{csrf}}"><button class="inline">Confirmar recepción</button></form>{% endif %}
+{% if acked %}<span class="badge accepted">Recepción confirmada</span>{% endif %}</div>
+<h3>Versiones</h3><table><tr><th>Versión</th><th>Fecha</th><th>SHA-256</th></tr>
+{% for v in versions %}<tr><td><a href="{{url_for('deliverable_view',did=v.id)}}">v{{v.version}}</a></td><td>{{v.ts|dt}}</td><td><code>{{v.sha256}}</code></td></tr>{% endfor %}</table>
+<h3>Acuses y descargas</h3><table><tr><th>Usuario</th><th>Tipo</th><th>Fecha</th><th>IP</th></tr>
+{% for r in receipts %}<tr><td>{{r.username}}</td><td>{{r.kind}}</td><td>{{r.ts|dt}}</td><td>{{r.ip}}</td></tr>
+{% else %}<tr><td colspan="4">Sin registros.</td></tr>{% endfor %}</table>
+{% endblock %}

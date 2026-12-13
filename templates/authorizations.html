@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block cls %}wide{% endblock %}{% block body %}
+<h1>Autorizaciones de pruebas</h1>
+{% if me.role in ('consultant','sim_admin') %}<p><a class="btn" href="{{url_for('authorization_new')}}">Nueva autorización</a></p>{% endif %}
+<table><tr><th>ID</th><th>Título</th><th>Cliente</th><th>Ventana (UTC)</th><th>Estado</th></tr>
+{% for r in rows %}<tr><td>{{r.id}}</td><td><a href="{{url_for('authorization_view',aid=r.id)}}">{{r.title}}</a></td><td>{{r.client}}</td><td>{{r.window_start|dt}} → {{r.window_end|dt}}</td><td><span class="badge {{r.status}}">{{r.status}}</span></td></tr>
+{% else %}<tr><td colspan="5">Sin autorizaciones.</td></tr>{% endfor %}</table>
+{% endblock %}

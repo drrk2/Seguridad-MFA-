@@ -1,5 +1,12 @@
-{% extends "base.html" %}{% block body %}
+{% extends "base.html" %}{% block cls %}wide{% endblock %}{% block body %}
 <h1>Panel principal</h1><p>Sesión completa (2 factores) de <b>{{username}}</b>.</p>
+<p>Códigos de recuperación disponibles: <b>{{recovery_left}}</b></p>
+<div class="cards">
+<a class="card" href="{{url_for('deliverables')}}"><b>{{stats.deliverables}}</b>Entregables</a>
+<a class="card" href="{{url_for('tickets')}}"><b>{{stats.tickets_open}}</b>Tickets abiertos</a>
+<a class="card" href="{{url_for('custody')}}"><b>{{stats.evidence}}</b>Evidencias</a>
+<a class="card" href="{{url_for('authorizations')}}"><b>{{stats.auth_pending}}</b>Autorizaciones pendientes</a>
+</div>
 <h3>Bitácora forense (últimos eventos)</h3>
 <table><tr><th>Epoch</th><th>Evento</th><th>Detalle</th></tr>
 {% for e in events %}<tr><td>{{e.ts|int}}</td><td>{{e.event}}</td><td>{{e.detail}}</td></tr>{% endfor %}</table>

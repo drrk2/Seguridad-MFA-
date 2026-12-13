@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block cls %}wide{% endblock %}{% block body %}
+<h1>Tickets</h1><p><a class="btn" href="{{url_for('ticket_new')}}">Nuevo ticket</a></p>
+<table><tr><th>ID</th><th>Tipo</th><th>Severidad</th><th>Título</th><th>Estado</th><th>Cliente</th><th>Fecha</th></tr>
+{% for r in rows %}<tr><td>{{r.id}}</td><td><span class="badge {{r.kind}}">{{r.kind}}</span></td><td><span class="badge {{r.severity}}">{{r.severity}}</span></td><td><a href="{{url_for('ticket_view',tid=r.id)}}">{{r.title}}</a></td><td><span class="badge {{r.status}}">{{r.status}}</span></td><td>{{r.client}}</td><td>{{r.ts|dt}}</td></tr>
+{% else %}<tr><td colspan="7">Sin tickets.</td></tr>{% endfor %}</table>
+{% endblock %}

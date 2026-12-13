@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block cls %}wide{% endblock %}{% block body %}
+<h1>Entregables</h1>
+{% if me.role in ('consultant','forensic','sim_admin') %}<p><a class="btn" href="{{url_for('deliverable_new')}}">Publicar</a></p>{% endif %}
+<table><tr><th>ID</th><th>Título</th><th>Versión</th><th>Cliente</th><th>Publicado por</th><th>Fecha</th><th>Tamaño</th><th>SHA-256</th></tr>
+{% for r in rows %}<tr><td>{{r.id}}</td><td><a href="{{url_for('deliverable_view',did=r.id)}}">{{r.title}}</a></td><td>v{{r.version}}</td><td>{{r.client}}</td><td>{{r.uploader}}</td><td>{{r.ts|dt}}</td><td>{{r.size}} B</td><td><code>{{r.sha256}}</code></td></tr>
+{% else %}<tr><td colspan="8">Sin entregables.</td></tr>{% endfor %}</table>
+{% endblock %}

@@ -1,14 +1,31 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Acceso 2FA</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>SIM Aliado Seguro</title>
 <style>
 body{font-family:system-ui,sans-serif;background:#0b1220;color:#e5e9f0;display:grid;place-items:center;min-height:100vh;margin:0}
-main{background:#131c2e;border:1px solid #243049;border-radius:12px;padding:2rem;width:min(460px,92vw)}
+main{background:#131c2e;border:1px solid #243049;border-radius:12px;padding:2rem}
+main.narrow{width:min(460px,92vw)}main.wide{width:min(1100px,96vw)}
 h1{font-size:1.3rem;margin:0 0 1rem}label{display:block;margin:.8rem 0 .2rem;font-size:.9rem}
 input{width:100%;box-sizing:border-box;padding:.6rem;border-radius:8px;border:1px solid #33425f;background:#0b1220;color:inherit}
 button{margin-top:1rem;width:100%;padding:.7rem;border:0;border-radius:8px;background:#3b82f6;color:#fff;font-weight:600;cursor:pointer}
 a{color:#7fb0ff}.error{background:#4a1d24;padding:.5rem .7rem;border-radius:8px;margin-bottom:.8rem}
 code{background:#0b1220;padding:.1rem .3rem;border-radius:4px;word-break:break-all}
 table{width:100%;font-size:.75rem;border-collapse:collapse}td,th{padding:.25rem;border-bottom:1px solid #243049;text-align:left}
+.ok{background:#12351f;color:#b7f0c8;padding:.5rem .7rem;border-radius:8px;margin-bottom:.8rem}
+nav.top{display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center;border-bottom:1px solid #243049;padding-bottom:.7rem;margin-bottom:1rem;font-size:.9rem}
+nav.top form{margin:0 0 0 auto;display:flex;gap:.6rem;align-items:center}nav.top button{margin:0;width:auto;padding:.3rem .7rem}
+.btn{display:inline-block;padding:.5rem .9rem;border-radius:8px;background:#3b82f6;color:#fff;text-decoration:none;font-weight:600}
+button.secondary,.btn.secondary{background:#243049;color:#e5e9f0}button.danger{background:#b91c1c}
+button.inline{width:auto;margin:0;padding:.3rem .7rem}form.inline{display:inline}
+.wide table{font-size:.85rem}.badge{display:inline-block;padding:.05rem .5rem;border-radius:999px;font-size:.75rem;background:#243049}
+.low{color:#9fe3b0}.medium{color:#ffd479}.high{color:#ffa45c}.critical{color:#ff6b6b}
+.badge.low{background:#12351f}.badge.medium{background:#4a3b12}.badge.high{background:#4a2a12}.badge.critical{background:#4a1d24}
+.badge.open,.badge.pending,.badge.in_progress,.badge.enrolled{background:#4a3b12}.badge.accepted,.badge.completed,.badge.closed{background:#12351f}
+.badge.rejected,.badge.revoked{background:#4a1d24}.badge.alert{background:#4a1d24}.badge.request{background:#1e3a8a}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin:1rem 0}
+.card{display:block;background:#0b1220;border:1px solid #243049;border-radius:10px;padding:1rem;text-decoration:none;color:inherit}
+.card b{display:block;font-size:1.8rem}.chain-ok{background:#12351f;color:#b7f0c8;padding:.8rem;border-radius:8px;font-weight:700;font-size:1.1rem}
+.chain-bad{background:#7f1d1d;color:#fff;padding:.8rem;border-radius:8px;font-weight:700;font-size:1.1rem}
+.row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}textarea,select{width:100%;box-sizing:border-box;padding:.6rem;border-radius:8px;border:1px solid #33425f;background:#0b1220;color:inherit}
 .steps{font-size:.8rem;color:#8fa0c0;margin-bottom:1rem}
-</style></head><body><main>{% with m=get_flashed_messages(with_categories=true) %}{% for c,t in m %}<div class="{{c}}">{{t}}</div>{% endfor %}{% endwith %}
+</style></head><body><main class="{% block cls %}narrow{% endblock %}"><div class="steps"><b>SIM Aliado Seguro</b> · Acceso protegido con 2FA</div>{% if me %}<nav class="top"><a href="{{url_for('panel')}}">Panel</a><a href="{{url_for('deliverables')}}">Entregables</a><a href="{{url_for('tickets')}}">Tickets</a><a href="{{url_for('custody')}}">Custodia</a><a href="{{url_for('authorizations')}}">Autorizaciones</a><a href="{{url_for('training')}}">Capacitación</a><a href="{{url_for('password')}}">Contraseña</a>{% if me.role=='sim_admin' %}<a href="{{url_for('admin_users')}}">Usuarios</a><a href="{{url_for('admin_clients')}}">Clientes</a><a href="{{url_for('admin_audit')}}">Auditoría</a>{% endif %}<form method="post" action="{{url_for('logout')}}"><span>{{me.username}} ({{me.role}})</span><input type="hidden" name="csrf" value="{{csrf}}"><button class="secondary">Salir</button></form></nav>{% endif %}{% with m=get_flashed_messages(with_categories=true) %}{% for c,t in m %}<div class="{{c}}">{{t}}</div>{% endfor %}{% endwith %}
 {% block body %}{% endblock %}</main></body></html>

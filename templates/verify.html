@@ -3,4 +3,4 @@
 <p>Hola <b>{{username}}</b>. Ingresa el código de 6 dígitos de tu app (cambia cada 30 s).</p>
 <form method="post"><input type="hidden" name="csrf" value="{{csrf}}">
 <input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autofocus autocomplete="one-time-code">
-<button>Verificar</button></form>{% endblock %}
+<button>Verificar</button></form><p><a href="{{url_for('recover')}}">Perdí mi app: usar código de recuperación</a></p>{% endblock %}

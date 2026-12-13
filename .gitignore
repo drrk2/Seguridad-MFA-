@@ -2,3 +2,5 @@
 __pycache__/
 *.db
 session.key
+enc.key
+.env

@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block cls %}wide{% endblock %}{% block body %}
+<h1>Evidencia: {{e.case_ref}}</h1>
+{% if ok %}<div class="chain-ok">Cadena íntegra</div>{% else %}<div class="chain-bad">CADENA ALTERADA</div>{% endif %}
+<p>Cliente: <b>{{client}}</b> · Custodio actual: <b>{{custodian}}</b> · {{e.filename}} · {{e.size}} B · {{e.ts|dt}}</p>
+<p>{{e.description}}</p><p>SHA-256: <code>{{e.sha256}}</code></p>
+<h3>Registro de custodia</h3><table><tr><th>Fecha</th><th>Actor</th><th>Acción</th><th>Destino</th><th>Nota</th><th>Hash</th></tr>
+{% for l in entries %}<tr><td>{{l.ts|dt}}</td><td>{{l.actor}}</td><td>{{l.action}}</td><td>{{l.target or ''}}</td><td>{{l.note}}</td><td><code>{{l.entry_hash[:16]}}…</code></td></tr>{% endfor %}</table>
+{% if can_act %}
+<h3>Transferir custodia</h3>
+<form method="post" action="{{url_for('custody_transfer',eid=e.id)}}"><input type="hidden" name="csrf" value="{{csrf}}">
+<label>Nuevo custodio</label><select name="to" required>{% for s in staff %}{% if s.id!=e.custodian_id %}<option value="{{s.id}}">{{s.username}} ({{s.role}})</option>{% endif %}{% endfor %}</select>
+<label>Nota</label><textarea name="note" rows="2" maxlength="500"></textarea><button>Transferir</button></form>
+<h3>Verificar integridad con un archivo</h3>
+<form method="post" enctype="multipart/form-data" action="{{url_for('custody_verify',eid=e.id)}}"><input type="hidden" name="csrf" value="{{csrf}}">
+<input type="file" name="file" required><button>Verificar</button></form>
+<p><a class="btn secondary" href="{{url_for('custody_download',eid=e.id)}}">Descargar evidencia</a></p>
+{% endif %}
+{% endblock %}

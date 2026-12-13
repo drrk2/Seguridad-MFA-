@@ -1,6 +1,6 @@
 # Etapa 4 — Reporte de pruebas
 
-Ejecución: `python -m unittest discover -s tests -v` → **15 pruebas, 15 OK**.
+Ejecución: `python -m unittest discover -s tests -v` → **50 pruebas, 50 OK** (15 de seguridad base + 8 de producción + 27 de módulos y control de acceso).
 El reloj se inyecta (`create_app(clock=...)`), así se simula expiración sin esperar.
 
 | # | Prueba | Resultado esperado | Estado |
@@ -25,7 +25,23 @@ El reloj se inyecta (`create_app(clock=...)`), así se simula expiración sin es
 El contador de fallos se reiniciaba al volver a ingresar la contraseña, lo que permitía a un atacante con la clave
 robada reintentar códigos indefinidamente. Corregido: solo se reinicia con un 2FA exitoso (prueba 11 lo cubre).
 
+## Pruebas de producción (tests/test_production.py)
+| # | Prueba | Resultado esperado | Estado |
+|---|---|---|---|
+| 16 | Semilla TOTP en la BD | Cifrada, no aparece en claro | OK |
+| 17 | Fin del enrolamiento | Muestra 10 códigos de recuperación | OK |
+| 18 | Código de recuperación | Entra una vez; reuso y código falso rechazados | OK |
+| 19 | Inactividad > 30 min | Sesión autenticada expira | OK |
+| 20 | 20 fallos desde una IP (usuarios distintos) | HTTP 429; se libera a los 5 min | OK |
+| 21 | /healthz | `{"status":"ok"}` | OK |
+| 22 | SIM_ENV=production | Cookie Secure, HSTS, /register 404 | OK |
+| 23 | Producción sin secretos | La app se niega a arrancar | OK |
+
+## Pruebas de módulos (tests/test_portal.py)
+Aislamiento entre clientes (404 en entregables, tickets, evidencia y autorizaciones ajenas), permisos por rol (403), hash y cifrado en disco,
+detección de archivo alterado, versionado, acuse de recibo, API de alertas (token, validación, deshabilitada sin token), cadena de custodia
+(transferencia, verificación OK/MISMATCH, detección de bitácora alterada), aceptación electrónica (rol, contraseña, una sola decisión, ventana vencida),
+capacitación, administración, cambio forzado de contraseña, CSRF en cargas, cuerpo excesivo (413) y escape de HTML (XSS).
+
 ## Limitaciones conocidas
-- Sin HTTPS en desarrollo (en producción activar `SESSION_COOKIE_SECURE`).
-- Semilla TOTP guardada en claro en SQLite (en producción, cifrarla).
-- Sin códigos de recuperación ni límite por IP.
+Ver [despliegue-produccion.md](despliegue-produccion.md). Resueltas desde el prototipo: cookie Secure, semilla cifrada, límite por IP, códigos de recuperación.

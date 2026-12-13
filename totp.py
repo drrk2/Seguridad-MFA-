@@ -4,6 +4,7 @@ import hashlib
 import hmac
 import os
 import struct
+from urllib.parse import quote
 
 STEP = 30      # seconds each code lives
 DIGITS = 6
@@ -45,5 +46,6 @@ def verify(seed: str, code: str, now: float, last_used_step: int = 0, window: in
     return None
 
 
-def provisioning_uri(seed: str, username: str, issuer: str = "Proyecto2FA") -> str:
-    return f"otpauth://totp/{issuer}:{username}?secret={seed}&issuer={issuer}&digits={DIGITS}&period={STEP}"
+def provisioning_uri(seed: str, username: str, issuer: str = "SIM Aliado Seguro") -> str:
+    label, iss = quote(f"{issuer}:{username}"), quote(issuer)
+    return f"otpauth://totp/{label}?secret={seed}&issuer={iss}&digits={DIGITS}&period={STEP}"

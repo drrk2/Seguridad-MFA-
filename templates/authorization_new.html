@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block cls %}wide{% endblock %}{% block body %}
+<h1>Nueva autorización de pruebas</h1>
+<form method="post" action="{{url_for('authorization_new')}}"><input type="hidden" name="csrf" value="{{csrf}}">
+{% if me.role in ('consultant','forensic','sim_admin') %}<label>Cliente</label><select name="client_id" required>{% for c in clients %}<option value="{{c.id}}">{{c.name}}</option>{% endfor %}</select>{% endif %}
+<label>Título</label><input name="title" maxlength="160" required>
+<label>Alcance</label><textarea name="scope" rows="3" maxlength="2000" required></textarea>
+<label>Activos</label><textarea name="assets" rows="3" maxlength="2000" required></textarea>
+<label>Inicio de ventana (UTC)</label><input type="datetime-local" name="window_start" required>
+<label>Fin de ventana (UTC)</label><input type="datetime-local" name="window_end" required>
+<label>Contacto de emergencia</label><input name="emergency_contact" maxlength="300" required>
+<button>Crear</button></form>
+{% endblock %}
