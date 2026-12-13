@@ -28,25 +28,24 @@
 Aislamiento: un usuario de cliente solo ve filas de su cliente; lo ajeno responde 404 (no revela existencia). Archivos: máx. 20 MB.
 
 ### API de alertas
-Requiere la variable `SIM_ALERT_TOKEN` (generar con `python -c "import secrets;print(secrets.token_urlsafe(32))"`); sin ella la API responde 503.
+Requiere `SIM_ALERT_TOKEN` (lo genera `setup.py`); sin él la API responde 503.
 ```
 curl -X POST https://portal.ejemplo.mx/api/v1/alerts -H "Authorization: Bearer $SIM_ALERT_TOKEN"   -H "Content-Type: application/json"   -d '{"client":"Nombre exacto del cliente","severity":"high","title":"IDS: escaneo de puertos","detail":"origen 10.0.0.5"}'
 ```
 `severity`: low | medium | high | critical. Responde 201 `{"id":N}`; 401 token inválido; 422 datos inválidos.
 
-## Puesta en marcha
+## Puesta en marcha (un comando)
 ```
-cp .env.example .env            # rellenar SIM_SECRET_KEY y SIM_ENC_KEY (comandos en el archivo)
-docker compose up -d --build
+python setup.py portal.ejemplo.mx     # genera los secretos en el archivo de entorno local (sin dominio: localhost)
+docker compose up -d --build          # portal + Caddy con TLS automático (Let's Encrypt si hay dominio real, puertos 80/443)
 docker compose exec portal python manage.py create-user admin --role sim_admin      # contraseña mín. 12
 docker compose exec portal python manage.py create-client "Cliente SA"
 docker compose exec portal python manage.py create-user ana --role client_admin --client "Cliente SA"
-# el resto de usuarios y clientes se gestiona desde el portal (rol sim_admin)
 ```
-Sin Docker: `pip install -r requirements.txt`, exportar las variables del `.env` y `python wsgi.py` (puerto `PORT`, 8000).
-
-**TLS es obligatorio**: el contenedor escucha en HTTP y solo en 127.0.0.1; coloca delante nginx/Caddy con TLS ≥ 1.2 y
-`SIM_TRUSTED_PROXIES=1` (para que la IP real llegue a la bitácora y al límite por IP). Ejemplo Caddy: `portal.ejemplo.mx { reverse_proxy 127.0.0.1:8000 }`.
+Los demás usuarios y clientes se gestionan desde el portal (rol `sim_admin`). El token de la API de alertas queda en el archivo de entorno (`SIM_ALERT_TOKEN`).
+Con `localhost` Caddy usa su CA interna: el navegador mostrará una advertencia de certificado, normal en pruebas locales.
+Para un dominio real, el DNS debe apuntar al servidor y los puertos 80/443 estar abiertos.
+Sin Docker: `pip install -r requirements.txt`, exportar las variables y `python wsgi.py` (puerto `PORT`, 8000) detrás de tu propio proxy TLS con `SIM_TRUSTED_PROXIES=1`.
 
 ## Operación
 - **Respaldos**: volumen `/data` (`portal.db`) y las dos claves por separado. Perder `SIM_ENC_KEY` invalida todas las semillas.

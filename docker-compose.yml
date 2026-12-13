@@ -1,11 +1,19 @@
-# Put a TLS-terminating reverse proxy (nginx/Caddy) in front; set SIM_TRUSTED_PROXIES=1.
+# One command: python setup.py && docker compose up -d --build
 services:
   portal:
     build: .
-    env_file: .env          # copy .env.example -> .env and fill the secrets
-    # also set SIM_ALERT_TOKEN in that file to enable POST /api/v1/alerts (see docs/despliegue-produccion.md)
-    ports: ["127.0.0.1:8000:8000"]
+    env_file: .env
+    expose: ["8000"]
     volumes: ["portal-data:/data"]
+    restart: unless-stopped
+  caddy:
+    image: caddy:2
+    depends_on: [portal]
+    ports: ["80:80", "443:443"]
+    environment:
+      SIM_DOMAIN: ${SIM_DOMAIN:-localhost}
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy-data:/data"]
     restart: unless-stopped
 volumes:
   portal-data:
+  caddy-data:
