@@ -22,7 +22,7 @@ Con `SIM_DEMO_SHOW_CODE=1` el segundo paso muestra además el código vigente, p
 Con Docker: `python setup.py --demo` agrega esas dos variables al archivo de entorno y luego `docker compose up -d --build`.
 
 ## Presentación
-`presentacion/presentacion.html`: sigue los cuatro bloques de la exposición de 10 minutos (flujo, arquitectura y estado de sesión, demostración y pruebas). Son 9 diapositivas principales, con tres videos reales de la demo (flujo exitoso, fallido y evasión), y un anexo para preguntas. Teclas: ← → para avanzar, N notas del orador con tiempos, D oculta los videos si prefieres hacer la demo en vivo, F pantalla completa. No avanza sola. `python presentacion/shots.py` regenera las capturas y `python presentacion/videos.py` los videos, ambos contra un servidor de demostración; `python presentacion/build.py` arma el archivo (necesita ffmpeg solo para los videos).
+`presentacion/presentacion.html`: sigue los cuatro bloques de la exposición de 10 minutos (flujo, arquitectura y estado de sesión, demostración y pruebas). Son 10 diapositivas principales, con tres videos reales de la demo (flujo exitoso, fallido y evasión), y un anexo para preguntas. Teclas: ← → para avanzar, N notas del orador con tiempos, D oculta los videos si prefieres hacer la demo en vivo, F pantalla completa. No avanza sola. `python presentacion/shots.py` regenera las capturas y `python presentacion/videos.py` los videos, ambos contra un servidor de demostración; `python presentacion/build.py` arma el archivo (necesita ffmpeg solo para los videos).
 
 ## Matriz de controles vs. PSI
 [docs/matriz-controles-psi.md](docs/matriz-controles-psi.md): qué riesgo del PSI cubre cada control del portal, con su prueba o captura.

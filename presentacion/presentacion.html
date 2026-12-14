@@ -121,6 +121,23 @@ code,.mono{font-family:var(--mono)}
 .pkt.show{opacity:1}
 #L-state{position:absolute;left:470px;top:-1px}
 
+/* arch anim */
+#A-svg .an rect{fill:#FFFDF8;stroke:#1E1B16;stroke-width:2;transition:fill .3s,stroke .3s,stroke-width .3s}
+#A-svg .an.hot rect{fill:#DCEBDD;stroke:#1F5C45;stroke-width:4}
+#A-svg .nm{font-family:Georgia,serif;font-weight:700;font-size:19px;fill:#1E1B16;text-anchor:middle}
+#A-svg .dj{font-family:"Segoe UI",system-ui,sans-serif;font-weight:600;font-size:14px;fill:#1F5C45;text-anchor:middle;opacity:0;transition:opacity .4s}
+#A-svg .dj.on{opacity:1}
+#A-svg .ln{stroke:#bdb6a2;stroke-width:2.5;stroke-dasharray:3 7;stroke-linecap:round}
+#A-svg .ttl{font-family:Georgia,serif;font-weight:700;font-size:22px;fill:#1F5C45;text-anchor:middle}
+#A-svg .ttl.bad{fill:#A8321F}
+#A-pk{fill:#26465E;transition:transform 1.2s cubic-bezier(.4,0,.2,1),opacity .25s;opacity:0}
+#A-pk.back{fill:#1F5C45}
+#A-pk.bad{fill:#A8321F}
+#A-svg .an.bad rect{fill:#F6DDD7;stroke:#A8321F;stroke-width:4}
+#A-svg .dj.bad{fill:#A8321F}
+#A-svg .ttl{transition:opacity .4s}
+#A-pk.on{opacity:1}
+
 /* totp anim */
 .pipe{position:absolute;left:36px;right:36px;top:30px;display:flex;align-items:center;gap:10px}
 .blk{flex:1;border:2px solid var(--linea);border-radius:8px;background:var(--papel);padding:10px 8px;text-align:center;font-size:14px;line-height:1.3;transition:.25s;min-height:84px;display:flex;flex-direction:column;justify-content:center}
@@ -515,6 +532,15 @@ code,.mono{font-family:var(--mono)}
  <aside class="notes"><b>50 s.</b> Los casos que pidió el proyecto son cuatro y los cuatro tienen su prueba: código incorrecto, expirado, reutilizado y acceso directo a la URL. Además hay pruebas de ataque: cookie falsa, otro cliente, archivo alterado, bitácora editada y texto con código malicioso. En total son 65 y se corren con un solo comando. Si se rompe una regla, una prueba falla.</aside>
 </section>
 
+<section class="slide" data-anim="arch" data-time="1:00">
+ <div class="in" style="display:grid;place-items:center">
+  <div class="stagebox" style="width:100%;height:590px;margin:0">
+   <svg id="A-svg" viewBox="0 0 1136 520" style="width:100%;height:100%" aria-label="Animación del monolito modular: una petición toca cada herramienta y deja algo en ella"></svg>
+  </div>
+ </div>
+ <aside class="notes"><b>1 min.</b> Cuatro casos en bucle sobre el mismo diagrama; el título dice cuál corre. Éxito: contraseña, código e informe. Falla: código incorrecto, queda registrado y la sesión sigue pendiente. No responde: si la base no contesta, nadie entra y se muestra la página de error. Entrada a la fuerza: /panel directo rebota porque se mira el estado, y a los 5 códigos malos la cuenta se bloquea. Tecla → para pasar a la siguiente diapositiva cuando termines.</aside>
+</section>
+
 <section class="slide" data-time="0:00">
  <div class="in" style="display:grid;place-items:center;text-align:center">
   <div><div class="kicker" style="justify-content:center">Fin de la exposición</div><div class="big">Anexo</div><p class="lead" style="margin:14px auto 0">Lo que sigue es solo para preguntas.</p></div>
@@ -723,6 +749,68 @@ const anims={
     later(()=>{pkt.classList.remove('show');portal.classList.add('pulse');cap.textContent='El portal calcula el mismo código y revisa que no se haya usado.'},8500);
     later(()=>{portal.classList.remove('pulse');state('auth','Autenticada');door.classList.add('open');panel.classList.add('on');setDot(4);cap.textContent='4 · Código bueno: la puerta se abre y entras al panel.'},9800);
     later(run,13500);
+  }
+  run();
+ },
+ arch(s){
+  const svg=$('#A-svg'),NS='http://www.w3.org/2000/svg';
+  const el=(t,a,p,tx)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(tx!=null)e.textContent=tx;(p||svg).appendChild(e);return e};
+  const N={nav:[10,200,150,100,'Navegador'],cad:[205,200,120,100,'Caddy'],pre:[390,66,500,72,'Plantillas Jinja'],app:[390,172,240,86,'app.py'],por:[650,172,240,86,'portal.py'],scr:[390,270,240,86,'scrypt'],tot:[650,270,240,86,'totp.py'],dat:[390,392,240,86,'Consultas SQL'],fer:[650,392,240,86,'Fernet'],sql:[940,300,186,90,'SQLite'],fil:[940,410,186,90,'Archivos']};
+  const C=k=>[N[k][0]+N[k][2]/2,N[k][1]+N[k][3]/2];
+  const B='blue',G='back',R='bad';
+  const cases=[
+   {t:'Caso 1 · Éxito: entra y descarga un informe',items:[
+    [B,'nav',['envía usuario','y contraseña']],[B,'cad',['HTTPS:','tráfico cifrado']],[B,'app',['recibe el intento','de acceso']],[B,'scr',['compara con el hash','guardado: coincide']],[B,'dat',['consulta','parametrizada']],[B,'sql',['bitácora:','intento de acceso']],
+    [G,'dat'],[G,'scr'],[G,'app',['sesión: pending_2fa','(todavía no entra)']],[G,'pre',['arma la pantalla','del código']],[G,'cad'],[G,'nav',['guarda la cookie','firmada: pendiente']],
+    [B,'nav',['envía el código','de 6 dígitos'],900],[B,'cad'],[B,'app',['revisa el estado','en el servidor']],[B,'tot',['calcula el mismo','código: coincide']],[B,'dat'],[B,'sql',['bitácora: código','aceptado y usado']],
+    [G,'dat'],[G,'tot',['marca el código','como usado']],[G,'app',['sesión: authenticated','(sesión nueva)']],[G,'por',['revisa rol','y cliente']],[G,'pre',['arma el panel']],[G,'cad'],[G,'nav',['cookie nueva:','autenticada']],
+    [B,'nav',['pide un informe','de su cliente'],900],[B,'cad'],[B,'app'],[B,'por',['permiso: solo lo','de su cliente']],[B,'dat'],[B,'fer',['descifra con','la clave']],[B,'fil',['archivo cifrado','en disco']],
+    [G,'fer',['informe en claro,','solo en memoria']],[G,'app',['anota la descarga','en la bitácora']],[G,'pre',['entrega la descarga']],[G,'cad'],[G,'nav',['recibe el informe']]]},
+   {t:'Caso 2 · Falla: código incorrecto',bad:1,items:[
+    [B,'nav',['envía usuario','y contraseña']],[B,'cad',['HTTPS:','tráfico cifrado']],[B,'app',['recibe el intento','de acceso']],[B,'scr',['compara con el hash','guardado: coincide']],[B,'dat',['consulta','parametrizada']],[B,'sql',['bitácora:','intento de acceso']],
+    [G,'dat'],[G,'scr'],[G,'app',['sesión: pending_2fa','(todavía no entra)']],[G,'pre',['arma la pantalla','del código']],[G,'cad'],[G,'nav',['guarda la cookie','firmada: pendiente']],
+    [B,'nav',['envía un código','equivocado'],900],[B,'cad'],[B,'app',['revisa el estado','en el servidor']],[R,'tot',['calcula el código:','no coincide']],[R,'dat',['anota el fallo','(parametrizado)']],[R,'sql',['bitácora: código','rechazado, fallo 1 de 5']],
+    [R,'dat'],[R,'tot'],[R,'app',['sesión: sigue','pending_2fa']],[R,'pre',['muestra el error,','sin dar pistas']],[R,'cad'],[R,'nav',['sigue sin entrar;','puede reintentar']]]},
+   {t:'Caso 3 · No responde la base de datos',bad:1,items:[
+    [B,'nav',['envía usuario','y contraseña']],[B,'cad',['HTTPS:','tráfico cifrado']],[B,'app',['recibe el intento','de acceso']],[B,'scr',['necesita el hash','guardado']],[B,'dat',['pide la consulta','a la base']],[R,'sql',['no responde:','tiempo agotado']],
+    [R,'dat',['sin datos:','no hay consulta']],[R,'scr',['no puede comparar','la contraseña']],[R,'app',['no abre sesión:','nadie entra']],[R,'pre',['página de error:','“algo salió mal”']],[R,'cad'],[R,'nav',['ve el error;','puede reintentar']]]},
+   {t:'Caso 4 · Entrada a la fuerza',bad:1,items:[
+    [B,'nav',['escribe /panel','sin haber entrado']],[B,'cad',['HTTPS:','tráfico cifrado']],[R,'app',['revisa el estado:','no es authenticated']],[R,'dat',['anota el intento','(parametrizado)']],[R,'sql',['bitácora: acceso','directo bloqueado']],
+    [R,'dat'],[R,'app',['no mira la URL,','mira el estado']],[R,'pre',['rebota al inicio','de sesión']],[R,'cad'],[R,'nav',['vuelve a la','pantalla de entrada']],
+    [B,'nav',['prueba códigos','uno tras otro'],900],[B,'cad'],[B,'app',['revisa el estado','en el servidor']],[R,'tot',['código malo,','intento 5 de 5']],[R,'dat'],[R,'sql',['bitácora: 5 fallos,','cuenta bloqueada']],
+    [R,'dat'],[R,'tot'],[R,'app',['bloquea la cuenta','por un rato']],[R,'pre',['avisa que está','bloqueada']],[R,'cad'],[R,'nav',['no puede seguir','probando']]]}
+  ];
+  if(!svg.firstChild){
+   const box=(x,y,w,h,f,st,r)=>el('rect',{x,y,width:w,height:h,rx:r||8,fill:f,stroke:st,'stroke-width':2});
+   box(370,40,540,462,'#F5F0E6','#1E1B16',14);
+   el('text',{x:568,y:28,class:'ttl',id:'A-ttl'});
+   box(380,52,520,98,'#E8F1E9','#1F5C45');box(380,158,520,210,'#E3EBF1','#26465E');box(380,378,520,112,'#F9EBCB','#8A5200');
+   for(const k in N){const [x,y,w,h,nm]=N[k];const g=el('g',{class:'an',id:'A-'+k});el('rect',{x,y,width:w,height:h,rx:10},g);el('text',{x:x+w/2,y:y+26,class:'nm'},g,nm);el('text',{x:x+w/2,y:y+49,class:'dj',id:'A-'+k+'-1'},g);el('text',{x:x+w/2,y:y+67,class:'dj',id:'A-'+k+'-2'},g)}
+   el('circle',{id:'A-pk',r:12,cx:0,cy:0});
+  }
+  const pk=$('#A-pk'),nodes=$$('.an',svg),djs=$$('.dj',svg),ttl=$('#A-ttl');
+  ttl.setAttribute('x',640);
+  const hot=(k,bad)=>nodes.forEach(n=>{const on=n.id==='A-'+k;n.classList.toggle('hot',on&&!bad);n.classList.toggle('bad',on&&!!bad)});
+  const put=k=>{pk.style.transform='translate('+C(k)[0]+'px,'+C(k)[1]+'px)'};
+  const D=2200,TRAVEL=1250;
+  let ci=0;
+  function run(){
+   const cs=cases[ci%cases.length];ci++;
+   djs.forEach(d=>{d.classList.remove('on','bad')});hot('');pk.setAttribute('class','');
+   ttl.textContent=cs.t;ttl.setAttribute('class','ttl'+(cs.bad?' bad':''));
+   let t=700;
+   cs.items.forEach((it,j)=>{
+    const [cls,k,lines,pause]=it;
+    if(pause)t+=pause*2;
+    later(()=>{
+     pk.setAttribute('class',(cls==='blue'?'':cls+' ')+'on');
+     if(!j){pk.style.transition='none';put(k);void pk.getBoundingClientRect();pk.style.transition=''}else put(k);
+     later(()=>{hot(k,cls===R);if(lines){[1,2].forEach((n,q)=>{const d=$('#A-'+k+'-'+n);d.textContent=lines[q]||'';d.classList.toggle('on',!!lines[q]);d.classList.toggle('bad',cls===R)})}},j?TRAVEL:0);
+    },t);
+    t+=D;
+   });
+   later(()=>{hot('')},t+1500);
+   later(run,t+5000);
   }
   run();
  },
