@@ -56,6 +56,6 @@ Al finalizar elimina la variable de esa sesión con Remove-Item Env:SIM_ALERT_TO
 
 ## Entrega
 
-Consultar docs/pruebas.txt y docs/evidencias. La numeración de riesgos del informe es tentativa. Cotejar con el PSI A8 de SIM antes de usarla como oficial. Referencia ISO orientativa [ISACA Germany Chapter, anexo de correspondencias](https://isaca.de/images/Publikationen/Leitfaden/ISACA_Implementation_guide_ISOIEC_27001_2022_Englisch_final.pdf#page=46).
+Consultar docs/pruebas.txt y docs/evidencias. La correspondencia con los riesgos del PSI A8 está en docs/matriz-controles-psi.md. Referencia ISO orientativa [ISACA Germany Chapter, anexo de correspondencias](https://isaca.de/images/Publikationen/Leitfaden/ISACA_Implementation_guide_ISOIEC_27001_2022_Englisch_final.pdf#page=46).
 
 No subir el entorno, bases, claves, códigos ni archivos de usuarios. El ejemplo .env.example solo documenta la configuración. Publicar en VPS únicamente si se solicita, con dominio real y HTTPS. Guardar el entorno cifrado por separado de la copia consistente del volumen portal-data, que contiene la base y los archivos. Verificar la restauración en un entorno aislado.

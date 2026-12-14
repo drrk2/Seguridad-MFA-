@@ -9,7 +9,7 @@ sequenceDiagram
     participant DB as SQLite (users + audit)
     participant A as App autenticadora
     U->>W: POST /login (usuario, contraseña)
-    W->>DB: busca usuario, verifica hash PBKDF2
+    W->>DB: busca usuario, verifica hash scrypt
     alt contraseña incorrecta / usuario inexistente
         W->>DB: audit login_fail (+contador)
         W-->>U: "Usuario o contraseña incorrectos" (mismo mensaje)

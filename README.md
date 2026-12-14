@@ -16,6 +16,9 @@ Entregables, mesa de servicio + API de alertas, cadena de custodia, autorizacion
 (`client_admin`, `client_reader`, `consultant`, `forensic`, `sim_admin`). Detalle y API en [docs/despliegue-produccion.md](docs/despliegue-produccion.md).
 Demo local: `python manage.py seed-demo` crea un cliente y un usuario por rol con contraseñas aleatorias.
 
+## Matriz de controles vs. PSI
+[docs/matriz-controles-psi.md](docs/matriz-controles-psi.md): qué riesgo del PSI cubre cada control del portal, con su prueba o captura.
+
 ## Producción
 Docker, secretos por entorno, semillas cifradas, códigos de recuperación y límite por IP: ver [docs/despliegue-produccion.md](docs/despliegue-produccion.md).
 
@@ -23,7 +26,7 @@ Docker, secretos por entorno, semillas cifradas, códigos de recuperación y lí
 | Etapa | Entregable |
 |---|---|
 | 1 Análisis y diseño | [docs/01-analisis-y-diseno.md](docs/01-analisis-y-diseno.md) (secuencia, estados, wireframes) |
-| 2 Primer factor | `app.py`: registro, login (PBKDF2), estados `pending_2fa`/`authenticated`, rutas protegidas |
+| 2 Primer factor | `app.py`: registro, login (scrypt), estados `pending_2fa`/`authenticated`, rutas protegidas |
 | 3 Segundo factor | `totp.py` + `/enroll`, `/verify`: TOTP 6 dígitos, 30 s, ventana ±1, anti-reuso |
 | 4 Pruebas | `tests/test_security.py`, [docs/reporte-pruebas.md](docs/reporte-pruebas.md) |
 
