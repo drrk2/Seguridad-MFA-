@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SIM Aliado Seguro · Presentación</title>
+<style>
+:root{
+  --papel:#F5F0E6;--papel2:#EDE6D6;--tarjeta:#FFFDF8;--tinta:#1E1B16;--tinta2:#5B554A;--linea:#D9D0BD;
+  --verde:#1F5C45;--verde2:#17483A;--verdeclaro:#DCEBDD;--ambar:#8A5200;--ambarfondo:#F6E2B8;
+  --ladrillo:#A8321F;--ladrillofondo:#F4D6CF;--azul:#26465E;--azulfondo:#D9E4EC;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:"Segoe UI",system-ui,-apple-system,sans-serif;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#cfc7b4;overflow:hidden;font-family:var(--sans);color:var(--tinta)}
+#stage{position:fixed;inset:0 0 34px 0}
+#deck{width:1280px;height:720px;position:absolute;left:50%;top:50%;margin:-360px 0 0 -640px;transform-origin:center center;box-shadow:0 20px 60px rgba(30,27,22,.25)}
+.slide{position:absolute;inset:0;display:none;background:var(--papel);overflow:hidden;
+  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 35px,rgba(120,100,60,.07) 35px,rgba(120,100,60,.07) 36px)}
+.slide.active{display:block}
+.slide>.in{position:absolute;inset:0;padding:48px 72px 56px}
+.kicker{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--verde);font-weight:700;margin-bottom:8px;display:flex;gap:10px;align-items:center}
+.kicker .tag{background:var(--ambarfondo);color:var(--ambar);border:1px solid #d9b56b;padding:2px 8px;border-radius:4px;letter-spacing:.06em;font-size:12px}
+h1,h2{font-family:var(--serif);font-weight:700;letter-spacing:-.01em}
+h2{font-size:44px;line-height:1.1;margin-bottom:6px}
+.lead{font-size:20px;color:var(--tinta2);max-width:820px;line-height:1.45}
+.foot{position:absolute;left:72px;right:72px;bottom:20px;display:flex;justify-content:space-between;font-size:12px;color:var(--tinta2);border-top:1px solid var(--linea);padding-top:8px}
+.notes{display:none}
+code,.mono{font-family:var(--mono)}
+
+/* HUD */
+#hud{position:fixed;left:0;right:0;bottom:0;height:34px;display:flex;align-items:center;gap:14px;padding:0 16px;background:rgba(30,27,22,.88);color:#eee;font-size:13px;z-index:9}
+#hud button{background:none;border:1px solid #666;color:#eee;border-radius:4px;padding:2px 10px;cursor:pointer;font:inherit}
+#hud button:hover{background:#333}
+#hud button:focus-visible{outline:2px solid #9fd3b8}
+#bar{flex:1;height:4px;background:#444;border-radius:2px;overflow:hidden}
+#bar i{display:block;height:100%;background:#7fc4a0;width:0;transition:width .25s}
+#nt{position:fixed;left:0;right:0;bottom:34px;max-height:34vh;overflow:auto;background:#fffdf8;border-top:3px solid var(--verde);padding:14px 24px;font-size:16px;line-height:1.5;z-index:8;display:none}
+#nt.on{display:block}
+#nt b{color:var(--verde)}
+
+/* portada */
+.cover .in{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
+.cover h1{font-size:84px;line-height:.98;margin:10px 0 18px}
+.cover h1 em{font-style:normal;color:var(--verde)}
+.cover .sub{font-size:24px;color:var(--tinta2);line-height:1.4;max-width:600px}
+.cover .who{margin-top:34px;font-size:16px;line-height:1.7;color:var(--tinta2)}
+.cover .who b{color:var(--tinta)}
+.vault{justify-self:center}
+
+/* tarjetas y fichas */
+.grid{display:grid;gap:16px}
+.card{background:var(--tarjeta);border:1px solid var(--linea);border-radius:8px;padding:18px 20px}
+.card h3{font-family:var(--serif);font-size:22px;margin-bottom:6px}
+.card p{color:var(--tinta2);font-size:16px;line-height:1.45}
+.num{font-family:var(--serif);font-size:44px;color:var(--verde);line-height:1}
+.pill{display:inline-block;border:1px solid var(--verde);color:var(--verde);background:var(--verdeclaro);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600}
+.pill.az{border-color:var(--azul);color:var(--azul);background:var(--azulfondo)}
+.pill.am{border-color:#d9b56b;color:var(--ambar);background:var(--ambarfondo)}
+
+/* problema */
+.prob{grid-template-columns:1fr 1fr;margin-top:30px}
+.prob .card{display:flex;gap:16px;align-items:flex-start}
+.prob svg{flex:none;color:var(--ladrillo)}
+.prob h3{font-size:21px}
+.prob .card{animation:rise .5s both}
+.slide.play .prob .card:nth-child(2){animation-delay:.15s}.slide.play .prob .card:nth-child(3){animation-delay:.3s}.slide.play .prob .card:nth-child(4){animation-delay:.45s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* modulos */
+.mods{grid-template-columns:repeat(3,1fr);margin-top:26px}
+.mod{position:relative;padding-top:24px}
+.mod .tab{position:absolute;top:-1px;left:16px;background:var(--verde);color:#fff;font-size:12px;font-weight:700;letter-spacing:.08em;padding:3px 10px;border-radius:0 0 5px 5px}
+.slide.play .mod{animation:rise .45s both}
+.slide.play .mod:nth-child(2){animation-delay:.08s}.slide.play .mod:nth-child(3){animation-delay:.16s}.slide.play .mod:nth-child(4){animation-delay:.24s}.slide.play .mod:nth-child(5){animation-delay:.32s}.slide.play .mod:nth-child(6){animation-delay:.4s}
+
+/* arquitectura */
+.arch{position:relative;margin-top:8px}
+.arch svg{width:100%;height:auto;display:block}
+.flowline{stroke:var(--verde);stroke-width:2.5;fill:none;stroke-dasharray:7 7;animation:dash 1s linear infinite}
+.flowline.az{stroke:var(--azul)}
+@keyframes dash{to{stroke-dashoffset:-14}}
+.tags{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+
+/* herramientas */
+.tools{grid-template-columns:repeat(4,1fr);margin-top:22px}
+.tool{padding:14px 16px}
+.tool .n{font-family:var(--serif);font-size:22px;font-weight:700}
+.tool .v{font-family:var(--mono);font-size:12px;color:var(--tinta2)}
+.tool p{font-size:14.5px;margin-top:4px}
+.tool .capa{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;margin-bottom:4px}
+.c-srv{color:var(--verde)}.c-seg{color:var(--ladrillo)}.c-dat{color:var(--azul)}.c-dep{color:var(--ambar)}
+.slide.play .tool{animation:rise .4s both}
+.slide.play .tool:nth-child(3n+2){animation-delay:.1s}.slide.play .tool:nth-child(3n){animation-delay:.2s}
+
+/* diapositivas de animacion */
+.stagebox{position:relative;height:420px;margin-top:14px;background:var(--tarjeta);border:1px solid var(--linea);border-radius:10px;overflow:hidden}
+.cap{position:absolute;left:0;right:0;bottom:0;height:64px;display:flex;align-items:center;justify-content:center;gap:14px;font-size:20px;background:var(--papel2);border-top:1px solid var(--linea);padding:0 24px;text-align:center}
+.dots{display:flex;gap:6px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--linea);transition:.2s}.dots i.on{background:var(--verde);transform:scale(1.25)}
+
+/* login anim */
+.actor{position:absolute;text-align:center;font-weight:700;font-size:15px}
+.actor svg{display:block;margin:0 auto 4px}
+#L-person{left:50px;top:150px}
+#L-portal{position:absolute;left:430px;top:70px;width:330px;height:250px;border:2px solid var(--tinta);border-radius:10px;background:var(--papel);padding:14px;transition:.3s}
+#L-portal.pulse{box-shadow:0 0 0 6px var(--verdeclaro);border-color:var(--verde)}
+#L-portal .t{font-family:var(--serif);font-size:20px}
+.chip{display:inline-block;border-radius:6px;padding:5px 12px;font-weight:700;font-size:15px;border:1px solid;transition:.3s}
+.chip.anon{background:#e6e1d4;color:var(--tinta2);border-color:#bdb6a2}
+.chip.pend{background:var(--ambarfondo);color:var(--ambar);border-color:#d9b56b}
+.chip.auth{background:var(--verdeclaro);color:var(--verde);border-color:#9cc8b0}
+#L-door{position:absolute;right:16px;bottom:16px;width:140px;height:110px;border:2px solid var(--tinta);border-radius:6px;background:#e9e2d0;overflow:hidden;font-family:var(--mono);font-size:13px;text-align:center;padding-top:6px}
+#L-door .leaf{position:absolute;left:0;top:30px;bottom:0;width:100%;background:var(--tinta2);transform-origin:left center;transition:transform .7s cubic-bezier(.3,.8,.3,1);display:grid;place-items:center;color:#fff}
+#L-door.open .leaf{transform:perspective(300px) rotateY(-80deg)}
+#L-panel{position:absolute;right:50px;top:150px;width:150px;text-align:center;font-weight:700;opacity:.35;transition:.4s}
+#L-panel.on{opacity:1;color:var(--verde)}
+.pkt{position:absolute;padding:6px 12px;border-radius:6px;background:var(--azul);color:#fff;font-size:14px;font-weight:600;white-space:nowrap;opacity:0;transition:left .9s cubic-bezier(.4,0,.2,1),top .9s,opacity .25s;z-index:3}
+.pkt.red{background:var(--ladrillo)}
+.pkt.show{opacity:1}
+#L-state{position:absolute;left:470px;top:-1px}
+
+/* totp anim */
+.pipe{position:absolute;left:36px;right:36px;top:30px;display:flex;align-items:center;gap:10px}
+.blk{flex:1;border:2px solid var(--linea);border-radius:8px;background:var(--papel);padding:10px 8px;text-align:center;font-size:14px;line-height:1.3;transition:.25s;min-height:84px;display:flex;flex-direction:column;justify-content:center}
+.blk b{display:block;font-family:var(--serif);font-size:17px}
+.blk.on{border-color:var(--verde);background:var(--verdeclaro);transform:translateY(-4px)}
+.arrow{color:var(--tinta2);font-size:22px}
+.devs{position:absolute;left:36px;right:36px;top:190px;display:grid;grid-template-columns:1fr 90px 1fr;gap:10px;align-items:center}
+.dev{border:2px solid var(--tinta);border-radius:12px;background:var(--papel);padding:12px 16px;text-align:center}
+.dev small{display:block;color:var(--tinta2);font-size:13px;margin-bottom:4px;font-weight:600}
+.digits{font-family:var(--mono);font-size:44px;font-weight:700;letter-spacing:.12em;min-height:56px;transition:.3s}
+.digits.dim{opacity:.2}
+.eq{text-align:center;font-size:36px;color:var(--verde);font-weight:700;opacity:0;transition:.3s}
+.eq.on{opacity:1}
+.ringwrap{position:absolute;left:0;right:0;top:322px;display:flex;gap:10px;align-items:center;justify-content:center;margin-top:6px;font-size:13px;color:var(--tinta2)}
+.ring{transform:rotate(-90deg)}
+.ring .bg{stroke:var(--linea)}.ring .fg{stroke:var(--verde);stroke-linecap:round;transition:stroke-dashoffset linear}
+
+/* cadena */
+.chain{position:absolute;left:30px;right:30px;top:36px;display:flex;align-items:center;gap:0}
+.bk{flex:1;border:2px solid var(--tinta);border-radius:8px;background:var(--papel);padding:10px 12px;font-size:13px;line-height:1.45;opacity:0;transform:translateY(16px);transition:.4s;min-height:176px}
+.bk.in{opacity:1;transform:none}
+.bk h4{font-family:var(--serif);font-size:18px;margin-bottom:4px}
+.bk .h{font-family:var(--mono);font-size:12px;word-break:break-all}
+.bk .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--tinta2);margin-top:6px;display:block}
+.bk.bad{border-color:var(--ladrillo);background:var(--ladrillofondo)}
+.bk .mis{color:var(--ladrillo);font-weight:700}
+.lnk{width:26px;flex:none;height:4px;background:var(--verde);position:relative;opacity:0;transition:.4s}
+.lnk.in{opacity:1}
+.lnk.bad{background:var(--ladrillo)}
+#C-ban{position:absolute;left:50%;top:244px;transform:translateX(-50%) scale(.8);background:var(--ladrillo);color:#fff;font-weight:700;letter-spacing:.06em;padding:8px 20px;border-radius:6px;opacity:0;transition:.35s}
+#C-ban.on{opacity:1;transform:translateX(-50%) scale(1)}
+#C-ok{position:absolute;left:50%;top:244px;transform:translateX(-50%);background:var(--verdeclaro);color:var(--verde);border:1px solid #9cc8b0;font-weight:700;padding:8px 20px;border-radius:6px;opacity:0;transition:.35s}
+#C-ok.on{opacity:1}
+
+/* capturas con animacion abajo */
+.demo{display:grid;grid-template-columns:700px 1fr;gap:28px;margin-top:12px;align-items:start}
+.shot{border:1px solid var(--tinta);border-radius:8px;overflow:hidden;background:#fff;box-shadow:6px 6px 0 var(--papel2)}
+.shot .bar{background:var(--papel2);border-bottom:1px solid var(--linea);padding:6px 12px;font-family:var(--mono);font-size:12px;color:var(--tinta2);display:flex;gap:8px;align-items:center}
+.shot .bar i{width:8px;height:8px;border-radius:50%;background:var(--linea)}
+.shot img{display:block;width:100%;height:auto;max-height:390px;object-fit:cover;object-position:top}
+.look h3{font-family:var(--serif);font-size:22px;margin-bottom:8px}
+.look li{font-size:17px;line-height:1.4;margin:0 0 10px 20px;color:var(--tinta)}
+.look li::marker{color:var(--verde)}
+.flow{position:absolute;left:72px;right:72px;bottom:62px}
+.flow .row{display:flex;align-items:stretch;gap:0}
+.flow .node{flex:1;border:1.5px solid var(--linea);background:var(--tarjeta);border-radius:8px;padding:8px 10px;font-size:14px;line-height:1.3;text-align:center;transition:.25s;display:flex;align-items:center;justify-content:center;min-height:54px}
+.flow .node.on{border-color:var(--verde);background:var(--verdeclaro);font-weight:700;transform:translateY(-3px)}
+.flow .node.bad.on{border-color:var(--ladrillo);background:var(--ladrillofondo);color:var(--ladrillo)}
+.flow .sep{width:22px;flex:none;display:grid;place-items:center;color:var(--tinta2)}
+.flow-cap{margin-top:8px;text-align:center;font-size:16px;color:var(--tinta2);min-height:24px}
+.flow-cap b{color:var(--verde)}
+
+/* pruebas */
+.tests{grid-template-columns:repeat(4,1fr);margin-top:24px}
+.bar2{height:10px;background:var(--linea);border-radius:5px;overflow:hidden;margin-top:10px}
+.bar2 i{display:block;height:100%;background:var(--verde);width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+
+/* cierre */
+.next{grid-template-columns:1fr 1fr;margin-top:22px}
+.next li{margin:0 0 9px 20px;font-size:17px;line-height:1.4}
+.next li::marker{color:var(--verde)}
+.big{font-family:var(--serif);font-size:64px;line-height:1.05}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{#hud,#nt{display:none}.slide{display:block!important;position:relative;page-break-after:always}}
+</style>
+</head>
+<body>
+<div id="stage"><div id="deck">
+
+<!-- 1 PORTADA -->
+<section class="slide cover" data-time="0:20">
+ <div class="in">
+  <div>
+   <div class="kicker">Seguridad Informática y Análisis Forense · UVM</div>
+   <h1>SIM <em>Aliado Seguro</em></h1>
+   <p class="sub">Un portal para entregar informes, guardar evidencia y registrar quién hizo qué, con entrada en dos pasos.</p>
+   <p class="who"><b>Julio César Salazar Serrano</b> · <b>Nicolás Salas Guzmán</b><br>Docente: Acosta Cortés Ladislao<br>Guadalajara, Jalisco</p>
+  </div>
+  <svg class="vault" width="380" height="380" viewBox="0 0 380 380" fill="none" stroke="#1E1B16" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+   <rect x="30" y="40" width="320" height="300" rx="18" fill="#FFFDF8"/>
+   <rect x="52" y="62" width="276" height="256" rx="10"/>
+   <circle cx="190" cy="190" r="84" fill="#EDE6D6"/>
+   <circle cx="190" cy="190" r="60"/>
+   <g stroke="#1F5C45">
+    <line x1="190" y1="130" x2="190" y2="150"/><line x1="190" y1="230" x2="190" y2="250"/>
+    <line x1="130" y1="190" x2="150" y2="190"/><line x1="230" y1="190" x2="250" y2="190"/>
+   </g>
+   <circle cx="190" cy="190" r="26" fill="#1F5C45" stroke="#1F5C45"/>
+   <path d="M190 178a9 9 0 1 1-1 0z M190 187v14" stroke="#fff" stroke-width="3"/>
+   <circle cx="76" cy="86" r="5"/><circle cx="304" cy="86" r="5"/><circle cx="76" cy="294" r="5"/><circle cx="304" cy="294" r="5"/>
+   <rect x="332" y="150" width="14" height="30" rx="3" fill="#EDE6D6"/><rect x="332" y="210" width="14" height="30" rx="3" fill="#EDE6D6"/>
+  </svg>
+ </div>
+ <aside class="notes"><b>20 s.</b> Nos presentamos y decimos de qué trata: un portal web para una empresa de seguridad informática. Hoy vamos a ver cómo está armado, con qué herramientas, y cómo funciona por dentro, con animaciones y la demo.</aside>
+</section>
+
+<!-- 2 PROBLEMA -->
+<section class="slide" data-time="0:45">
+ <div class="in">
+  <div class="kicker">El problema</div>
+  <h2>Hoy la información más delicada viaja por correo</h2>
+  <p class="lead">SIM guarda informes de vulnerabilidades, pruebas de intrusión y evidencia digital de sus clientes. No tiene un lugar único para entregarlos.</p>
+  <div class="grid prob">
+   <div class="card"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><div><h3>Informes que llegan a la persona equivocada</h3><p>Un correo mal dirigido entrega el mapa de las fallas de un cliente.</p></div></div>
+   <div class="card"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><h3>No queda rastro</h3><p>Nadie sabe quién descargó o modificó cada documento.</p></div></div>
+   <div class="card"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 12h10M4 19h16"/></svg><div><h3>Solicitudes regadas</h3><p>Correo, llamadas y mensajes: las alertas se pierden entre canales.</p></div></div>
+   <div class="card"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg><div><h3>Permisos de prueba sin firma</h3><p>Sin un registro del alcance, una prueba puede salirse de lo acordado.</p></div></div>
+  </div>
+  <div class="foot"><span>SIM Aliado Seguro</span><span>2</span></div>
+ </div>
+ <aside class="notes"><b>45 s.</b> Es una empresa que vende seguridad, así que cuida información muy delicada. El análisis de riesgos de la etapa 1 encontró cuatro problemas. Los tres que más pesan: se filtra por correo, no hay trazabilidad y los permisos de pruebas son informales. Esto es lo que resuelve el portal.</aside>
+</section>
+
+<!-- 3 SOLUCION: MODULOS -->
+<section class="slide" data-time="0:40">
+ <div class="in">
+  <div class="kicker">La solución</div>
+  <h2>Un solo portal, seis módulos</h2>
+  <p class="lead">Cada persona entra con su cuenta y solo ve lo que le toca.</p>
+  <div class="grid mods">
+   <div class="card mod"><span class="tab">01</span><h3>Identidad y acceso</h3><p>Usuario, contraseña y código del celular. Cinco roles distintos.</p></div>
+   <div class="card mod"><span class="tab">02</span><h3>Entregables</h3><p>Informes con versiones, huella de integridad y acuse de recibo.</p></div>
+   <div class="card mod"><span class="tab">03</span><h3>Tickets y alertas</h3><p>Solicitudes del cliente y alertas que llegan del monitoreo.</p></div>
+   <div class="card mod"><span class="tab">04</span><h3>Cadena de custodia</h3><p>Cada evidencia con su huella y la lista de quién la tuvo.</p></div>
+   <div class="card mod"><span class="tab">05</span><h3>Autorizaciones</h3><p>El cliente acepta el alcance de una prueba con su contraseña.</p></div>
+   <div class="card mod"><span class="tab">06</span><h3>Capacitación</h3><p>Cursos de Linux, redes y seguridad, con inscripción.</p></div>
+  </div>
+  <div class="foot"><span>SIM Aliado Seguro</span><span>3</span></div>
+ </div>
+ <aside class="notes"><b>40 s.</b> Estos son los seis módulos de la propuesta de la etapa 1. Todos están hechos y probados. Lo que pedía el proyecto es el primero: el inicio de sesión con dos factores; los demás son lo que lo vuelve un portal real.</aside>
+</section>
+
+<!-- 4 ARQUITECTURA -->
+<section class="slide" data-time="1:00">
+ <div class="in">
+  <div class="kicker">Arquitectura</div>
+  <h2>Un monolito modular en tres capas</h2>
+  <div class="arch">
+   <svg viewBox="0 0 1136 400" font-family="Segoe UI,system-ui,sans-serif" aria-label="Diagrama de arquitectura">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#1F5C45"/></marker><marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#26465E"/></marker></defs>
+    <g stroke="#1E1B16" stroke-width="2" fill="#FFFDF8">
+     <rect x="10" y="140" width="170" height="100" rx="10"/>
+     <rect x="240" y="140" width="150" height="100" rx="10"/>
+     <rect x="450" y="20" width="400" height="360" rx="14" fill="#F5F0E6"/>
+     <rect x="900" y="40" width="226" height="100" rx="10"/>
+     <rect x="900" y="230" width="226" height="100" rx="10"/>
+     <rect x="240" y="300" width="150" height="70" rx="10"/>
+    </g>
+    <g font-size="17" fill="#1E1B16" text-anchor="middle">
+     <text x="95" y="180" font-weight="700" font-size="20" font-family="Georgia,serif">Navegador</text><text x="95" y="206" font-size="15">clientes y personal</text>
+     <text x="315" y="180" font-weight="700" font-size="20" font-family="Georgia,serif">Caddy 2</text><text x="315" y="206" font-size="15">candado HTTPS</text>
+     <text x="1013" y="80" font-weight="700" font-size="20" font-family="Georgia,serif">SQLite</text><text x="1013" y="106" font-size="15">usuarios, tickets, bitácora</text>
+     <text x="1013" y="270" font-weight="700" font-size="20" font-family="Georgia,serif">Archivos cifrados</text><text x="1013" y="296" font-size="15">informes y evidencia</text>
+     <text x="315" y="330" font-weight="700" font-size="17" font-family="Georgia,serif">Monitoreo</text><text x="315" y="354" font-size="14">alertas por API</text>
+     <text x="650" y="52" font-weight="700" font-size="20" font-family="Georgia,serif">Aplicación Flask (Python)</text>
+    </g>
+    <g font-size="16" text-anchor="middle">
+     <rect x="470" y="70" width="360" height="86" rx="8" fill="#DCEBDD" stroke="#1F5C45"/>
+     <text x="650" y="96" font-weight="700" fill="#1F5C45">1 · Presentación</text><text x="650" y="120" fill="#1E1B16">Plantillas Jinja, CSS y un poco de JavaScript</text><text x="650" y="142" fill="#5B554A" font-size="14">lo que ve la persona</text>
+     <rect x="470" y="168" width="360" height="104" rx="8" fill="#D9E4EC" stroke="#26465E"/>
+     <text x="650" y="194" font-weight="700" fill="#26465E">2 · Lógica</text><text x="650" y="218" fill="#1E1B16">app.py: sesión y segundo factor (totp.py)</text><text x="650" y="240" fill="#1E1B16">portal.py: módulos, roles y reglas</text><text x="650" y="262" fill="#5B554A" font-size="14">las decisiones de seguridad</text>
+     <rect x="470" y="284" width="360" height="82" rx="8" fill="#F6E2B8" stroke="#8A5200"/>
+     <text x="650" y="310" font-weight="700" fill="#8A5200">3 · Datos</text><text x="650" y="334" fill="#1E1B16">acceso a SQLite y a los archivos</text><text x="650" y="354" fill="#5B554A" font-size="14">todo con consultas parametrizadas</text>
+    </g>
+    <g class="flowline-g">
+     <path class="flowline" d="M182 190H238" marker-end="url(#ah)"/>
+     <path class="flowline" d="M392 190H448" marker-end="url(#ah)"/>
+     <path class="flowline" d="M852 110H898" marker-end="url(#ah)"/>
+     <path class="flowline" d="M852 280H898" marker-end="url(#ah)"/>
+     <path class="flowline az" d="M392 335C420 335 430 335 448 335" marker-end="url(#ah2)"/>
+    </g>
+    <g font-size="13" fill="#5B554A" text-anchor="middle"><text x="210" y="176">HTTPS</text><text x="420" y="176">HTTP</text><text x="421" y="362">token</text></g>
+   </svg>
+  </div>
+  <div class="tags"><span class="pill">Monolito modular</span><span class="pill az">Cliente–servidor, 3 capas</span><span class="pill">Página armada en el servidor</span><span class="pill am">Se despliega en contenedores</span></div>
+  <div class="foot"><span>Un solo programa dividido en módulos: lo más simple de mantener para un equipo de dos.</span><span>4</span></div>
+ </div>
+ <aside class="notes"><b>1 min.</b> El tipo de arquitectura es un <b>monolito modular</b>: un solo programa, dividido en módulos, que se despliega junto. Por dentro tiene <b>tres capas</b>: presentación, lógica y datos. Es <b>cliente–servidor</b> y la página se arma en el servidor, no en el navegador. Delante va Caddy, que pone el HTTPS. Detrás, una base SQLite y una carpeta de archivos cifrados. El monitoreo de SIM manda alertas por una API con token. Elegimos monolito porque somos dos personas y es lo más fácil de entender, probar y desplegar; si crece, los módulos ya están separados.</aside>
+</section>
+
+<!-- 5 HERRAMIENTAS -->
+<section class="slide" data-time="0:45">
+ <div class="in">
+  <div class="kicker">Herramientas</div>
+  <h2>Con qué está hecho</h2>
+  <div class="grid tools">
+   <div class="card tool"><div class="capa c-srv">Servidor</div><div class="n">Python 3.13</div><p>El lenguaje de todo el sistema.</p></div>
+   <div class="card tool"><div class="capa c-srv">Servidor</div><div class="n">Flask 3.1</div><p>Recibe las peticiones y decide qué responder.</p></div>
+   <div class="card tool"><div class="capa c-srv">Servidor</div><div class="n">Jinja2</div><p>Arma las páginas y evita código inyectado.</p></div>
+   <div class="card tool"><div class="capa c-srv">Servidor</div><div class="n">Waitress 3</div><p>Servidor web para producción.</p></div>
+   <div class="card tool"><div class="capa c-seg">Seguridad</div><div class="n">TOTP · RFC 6238</div><p>El código de 6 dígitos. Lo programamos nosotros en <code>totp.py</code>.</p></div>
+   <div class="card tool"><div class="capa c-seg">Seguridad</div><div class="n">scrypt (Werkzeug)</div><p>Guarda las contraseñas de forma que no se pueden leer.</p></div>
+   <div class="card tool"><div class="capa c-seg">Seguridad</div><div class="n">cryptography · Fernet</div><p>Cifra archivos y claves guardadas.</p></div>
+   <div class="card tool"><div class="capa c-seg">Seguridad</div><div class="n">SHA-256</div><p>La huella que delata si un archivo cambió.</p></div>
+   <div class="card tool"><div class="capa c-dat">Datos</div><div class="n">SQLite 3</div><p>La base de datos, en un solo archivo.</p></div>
+   <div class="card tool"><div class="capa c-dat">Datos</div><div class="n">segno</div><p>Dibuja el QR para la app autenticadora.</p></div>
+   <div class="card tool"><div class="capa c-dep">Despliegue</div><div class="n">Docker Compose</div><p>Levanta todo con un comando.</p></div>
+   <div class="card tool"><div class="capa c-dep">Despliegue</div><div class="n">Caddy 2</div><p>Pone el candado HTTPS y el certificado.</p></div>
+  </div>
+  <div class="foot"><span>Pruebas: unittest (50) · Control de versiones: Git · Autenticador: Google Authenticator o Authy</span><span>5</span></div>
+ </div>
+ <aside class="notes"><b>45 s.</b> Agrupadas por lo que hacen. Lo importante: el segundo factor, el TOTP, lo programamos nosotros siguiendo el estándar y lo probamos con el vector oficial; no usamos una librería que haga todo por detrás. Las contraseñas van con scrypt, los archivos cifrados con Fernet y la huella de integridad es SHA-256. Todo se levanta con Docker Compose.</aside>
+</section>
+
+<!-- 6 ANIMACION: LOGIN -->
+<section class="slide" data-anim="login" data-time="1:00">
+ <div class="in">
+  <div class="kicker">Cómo funciona · animación 1</div>
+  <h2>Entrar en dos pasos</h2>
+  <div class="stagebox" id="L-box">
+   <div class="actor" id="L-person"><svg width="90" height="90" viewBox="0 0 24 24" fill="none" stroke="#1E1B16" stroke-width="1.3" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 5-7 8-7s7 2 8 7"/></svg>Tú</div>
+   <div id="L-portal"><div class="t">Portal</div><div style="margin-top:8px;font-size:14px;color:var(--tinta2)">Estado de tu sesión</div><div style="margin-top:6px"><span class="chip anon" id="L-chip">Sin sesión</span></div>
+    <div id="L-door"><span>/panel</span><div class="leaf"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div></div>
+   </div>
+   <div id="L-panel"><svg width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><br>Panel principal</div>
+   <div class="pkt" id="L-pkt"></div><div class="pkt red" id="L-atk"></div>
+   <div class="cap"><span class="dots" id="L-dots"><i></i><i></i><i></i><i></i><i></i></span><span id="L-cap">Empiezas sin sesión.</span></div>
+  </div>
+  <div class="foot"><span>app.py · estados: pendiente de verificación → autenticada</span><span>6</span></div>
+ </div>
+ <aside class="notes"><b>1 min.</b> Miren el recuadro del portal: ahí está el estado de la sesión. Mandas usuario y contraseña; si están bien, <b>no entras todavía</b>: tu sesión queda en “pendiente”. Si alguien intenta abrir /panel directo, rebota. Solo cuando llega el código de 6 dígitos y es válido, la sesión pasa a “autenticada” y se abre la puerta. Y siempre se crea una sesión nueva al cambiar de estado, para que nadie pueda reusar una anterior.</aside>
+</section>
+
+<!-- 7 PRUEBA: LOGIN Y 2FA -->
+<section class="slide" data-demo-skip data-flowdemo data-time="0:50">
+ <div class="in">
+  <div class="kicker">Prueba 1 <span class="tag">si haces la demo en vivo, salta esta</span></div>
+  <h2>El segundo paso en pantalla</h2>
+  <div class="demo">
+   <div class="shot"><div class="bar"><i></i><i></i><i></i>https://localhost/verificar</div><img alt="Pantalla de verificación en dos pasos" src="{{shot:verificar}}"></div>
+   <div class="look"><h3>Qué mirar</h3><ul><li>Ya pusiste tu contraseña, pero falta el código.</li><li>El código viene de la app del celular.</li><li>Cambia cada 30 segundos.</li><li>Si pierdes el celular, hay códigos de recuperación.</li></ul></div>
+  </div>
+  <div class="flow" data-flow>
+   <div class="row">
+    <div class="node" data-cap="Escribes <b>usuario y contraseña</b>.">Usuario y contraseña</div><div class="sep">›</div>
+    <div class="node" data-cap="El portal los revisa y deja tu sesión <b>pendiente</b>.">Sesión pendiente</div><div class="sep">›</div>
+    <div class="node" data-cap="Escribes los <b>6 dígitos</b> de tu app.">Código de 6 dígitos</div><div class="sep">›</div>
+    <div class="node" data-cap="Código válido: tu sesión pasa a <b>completa</b>.">Sesión completa</div>
+   </div><div class="flow-cap"></div>
+  </div>
+ </div>
+ <aside class="notes"><b>50 s.</b> Esta es la pantalla real. Abajo, lo que pasa por detrás en cuatro pasos. (Si haces la demo en vivo, salta esta diapositiva con la tecla D.)</aside>
+</section>
+
+<!-- 8 ANIMACION: TOTP -->
+<section class="slide" data-anim="totp" data-time="0:50">
+ <div class="in">
+  <div class="kicker">Cómo funciona · animación 2</div>
+  <h2>De dónde sale el código de 6 dígitos</h2>
+  <div class="stagebox">
+   <div class="pipe">
+    <div class="blk" id="T1"><b>Clave secreta</b>se comparte una vez con el QR</div><div class="arrow">+</div>
+    <div class="blk" id="T2"><b>La hora</b>dividida entre 30 s</div><div class="arrow">›</div>
+    <div class="blk" id="T3"><b>HMAC-SHA1</b>mezcla las dos cosas</div><div class="arrow">›</div>
+    <div class="blk" id="T4"><b>4 bytes</b>se toman de la mezcla</div><div class="arrow">›</div>
+    <div class="blk" id="T5"><b>6 dígitos</b>el código</div>
+   </div>
+   <div class="devs">
+    <div class="dev"><small>Tu app (en el celular)</small><div class="digits dim" id="T-a">––– –––</div></div>
+    <div class="eq" id="T-eq">=</div>
+    <div class="dev"><small>El servidor</small><div class="digits dim" id="T-b">––– –––</div></div>
+   </div>
+   <div class="ringwrap"><svg class="ring" width="34" height="34" viewBox="0 0 36 36"><circle class="bg" cx="18" cy="18" r="15" fill="none" stroke-width="4"/><circle class="fg" id="T-ring" cx="18" cy="18" r="15" fill="none" stroke-width="4" stroke-dasharray="94.25" stroke-dashoffset="0"/></svg><span style="position:relative;top:-2px">Aquí dura unos segundos para que se vea; en la vida real son 30.</span></div>
+   <div class="cap" style="top:auto"><span class="dots" id="T-dots"><i></i><i></i><i></i><i></i><i></i></span><span id="T-cap">Los dos lados tienen la misma clave.</span></div>
+  </div>
+  <div class="foot"><span>totp.py · estándar RFC 6238 · ejemplo con números inventados</span><span>8</span></div>
+ </div>
+ <aside class="notes"><b>50 s.</b> El truco: el celular y el servidor <b>no se hablan</b>. Los dos tienen la misma clave secreta, porque el QR se escanea una sola vez, y los dos leen la hora. Con esas dos cosas hacen la misma cuenta y llegan al mismo número. Cuando pasan 30 segundos cambia la hora dividida y sale otro número; el anterior ya no sirve. Además el servidor se acuerda del último código usado, para que no se pueda repetir.</aside>
+</section>
+
+<!-- 9 PRUEBA: REBOTE -->
+<section class="slide" data-demo-skip data-flowdemo data-time="0:40">
+ <div class="in">
+  <div class="kicker">Prueba 2 <span class="tag">si haces la demo en vivo, salta esta</span></div>
+  <h2>Intentar saltarse el segundo paso</h2>
+  <div class="demo">
+   <div class="shot"><div class="bar"><i></i><i></i><i></i>https://localhost/panel</div><img alt="El portal regresa al inicio de sesión" src="{{shot:rebote}}"></div>
+   <div class="look"><h3>Qué mirar</h3><ul><li>Se escribió la dirección /panel a mano, sin pasar el código.</li><li>El portal no deja entrar y regresa al inicio de sesión.</li><li>El intento queda en la bitácora.</li></ul></div>
+  </div>
+  <div class="flow" data-flow>
+   <div class="row">
+    <div class="node bad" data-cap="Con la contraseña bien pero sin código, abres <b>/panel</b> directo.">Abres /panel directo</div><div class="sep">›</div>
+    <div class="node" data-cap="El servidor revisa el <b>estado de tu sesión</b>, no la dirección.">Revisa tu sesión</div><div class="sep">›</div>
+    <div class="node" data-cap="Dice <b>pendiente</b>: falta el segundo paso.">Está pendiente</div><div class="sep">›</div>
+    <div class="node bad" data-cap="Te manda al inicio de sesión y <b>lo anota</b> en la bitácora.">Rebota y se anota</div>
+   </div><div class="flow-cap"></div>
+  </div>
+ </div>
+ <aside class="notes"><b>40 s.</b> La prueba que pedía el proyecto: saltarse el paso 2 por la dirección. El portal no confía en la dirección sino en el estado guardado de la sesión.</aside>
+</section>
+
+<!-- 10 PRUEBA: REUSO Y BLOQUEO -->
+<section class="slide" data-demo-skip data-flowdemo data-time="0:40">
+ <div class="in">
+  <div class="kicker">Prueba 3 <span class="tag">si haces la demo en vivo, salta esta</span></div>
+  <h2>Código repetido y bloqueo</h2>
+  <div class="demo">
+   <div class="shot"><div class="bar"><i></i><i></i><i></i>https://localhost/verificar</div><img alt="Código rechazado por ya usado" src="{{shot:reuso}}"></div>
+   <div class="look"><h3>Qué mirar</h3><ul><li>El mismo código no sirve dos veces.</li><li>Un código vencido tampoco.</li><li>Con 5 fallos, la cuenta se bloquea 5 minutos.</li></ul></div>
+  </div>
+  <div class="flow" data-flow>
+   <div class="row">
+    <div class="node" data-cap="Entras con un código bueno. El servidor <b>anota el intervalo</b> usado.">Código usado</div><div class="sep">›</div>
+    <div class="node bad" data-cap="Alguien manda el <b>mismo código</b> otra vez.">Mismo código otra vez</div><div class="sep">›</div>
+    <div class="node bad" data-cap="Ese intervalo ya se gastó: <b>rechazado</b>.">Rechazado</div><div class="sep">›</div>
+    <div class="node bad" data-cap="Al quinto fallo seguido: <b>cuenta bloqueada 5 minutos</b>.">5 fallos: bloqueo</div>
+   </div><div class="flow-cap"></div>
+  </div>
+ </div>
+ <aside class="notes"><b>40 s.</b> Reuso y fuerza bruta. El servidor guarda el último intervalo de tiempo aceptado; cualquier código de ese intervalo o de uno anterior se rechaza. Y hay un límite de intentos por cuenta y por dirección IP.</aside>
+</section>
+
+<!-- 11 ANIMACION: CADENA -->
+<section class="slide" data-anim="chain" data-time="0:50">
+ <div class="in">
+  <div class="kicker">Cómo funciona · animación 3</div>
+  <h2>La cadena de custodia</h2>
+  <div class="stagebox">
+   <div class="chain" id="C-chain">
+    <div class="bk" id="C1"><h4>1 · Registro</h4>Diego sube la evidencia<span class="lbl">huella del anterior</span><span class="h">0000…0000</span><span class="lbl">su huella</span><span class="h" id="C1h"></span></div><div class="lnk"></div>
+    <div class="bk" id="C2"><h4>2 · Transferencia</h4><span id="C2t">Pasa a Sofía: “entrega en mostrador”</span><span class="lbl">huella del anterior</span><span class="h" id="C2p"></span><span class="lbl">su huella</span><span class="h" id="C2h"></span></div><div class="lnk"></div>
+    <div class="bk" id="C3"><h4>3 · Verificación</h4>Sofía compara el archivo: coincide<span class="lbl">huella del anterior</span><span class="h" id="C3p"></span><span class="lbl">su huella</span><span class="h" id="C3h"></span></div><div class="lnk"></div>
+    <div class="bk" id="C4"><h4>4 · Descarga</h4>Sofía descarga una copia<span class="lbl">huella del anterior</span><span class="h" id="C4p"></span><span class="lbl">su huella</span><span class="h" id="C4h"></span></div>
+   </div>
+   <div id="C-ok">La cadena está completa: cada registro enlaza con el anterior</div>
+   <div id="C-ban">CADENA ALTERADA</div>
+   <div class="cap"><span class="dots" id="C-dots"><i></i><i></i><i></i><i></i></span><span id="C-cap">Cada registro nuevo guarda la huella del anterior.</span></div>
+  </div>
+  <div class="foot"><span>portal.py · huella = SHA-256 de (evidencia, hora, quién, acción, nota, huella anterior)</span><span>11</span></div>
+ </div>
+ <aside class="notes"><b>50 s.</b> Cada registro de la custodia guarda su propia huella y la del registro anterior, como los eslabones de una cadena. Si alguien edita uno, su huella cambia, y ya no coincide con la que guardó el siguiente. Por eso se nota de inmediato: el portal recalcula toda la cadena cada vez que abres la evidencia y avisa si algo no cuadra. Esto protege el riesgo de “alteración de evidencia” del análisis de riesgos.</aside>
+</section>
+
+<!-- 12 PRUEBA: ENTREGABLES -->
+<section class="slide" data-demo-skip data-flowdemo data-time="0:40">
+ <div class="in">
+  <div class="kicker">Prueba 4 <span class="tag">si haces la demo en vivo, salta esta</span></div>
+  <h2>Un informe, de la subida a la descarga</h2>
+  <div class="demo">
+   <div class="shot"><div class="bar"><i></i><i></i><i></i>https://localhost/entregables</div><img alt="Entregable con acuse de recibo" src="{{shot:acuse}}"></div>
+   <div class="look"><h3>Qué mirar</h3><ul><li>Cada informe tiene su huella SHA-256.</li><li>Quedan registradas las descargas y el acuse de recibo.</li><li>Si el archivo cambió en disco, no se entrega.</li></ul></div>
+  </div>
+  <div class="flow" data-flow>
+   <div class="row">
+    <div class="node" data-cap="El consultor <b>sube el archivo</b>.">Subes el archivo</div><div class="sep">›</div>
+    <div class="node" data-cap="Se calcula la <b>huella SHA-256</b>.">Huella SHA-256</div><div class="sep">›</div>
+    <div class="node" data-cap="Se <b>cifra</b> antes de guardarlo en disco.">Se cifra</div><div class="sep">›</div>
+    <div class="node" data-cap="Al descargar se <b>descifra y se compara la huella</b>.">Se compara al bajar</div><div class="sep">›</div>
+    <div class="node" data-cap="La descarga y el <b>acuse</b> quedan registrados.">Queda el acuse</div>
+   </div><div class="flow-cap"></div>
+  </div>
+ </div>
+ <aside class="notes"><b>40 s.</b> El ciclo de un informe. Lo guardado en disco está cifrado, y al descargarlo se vuelve a calcular la huella: si no coincide, no se entrega.</aside>
+</section>
+
+<!-- 13 PRUEBA: AISLAMIENTO -->
+<section class="slide" data-demo-skip data-flowdemo data-time="0:30">
+ <div class="in">
+  <div class="kicker">Prueba 5 <span class="tag">si haces la demo en vivo, salta esta</span></div>
+  <h2>Un cliente no ve lo de otro</h2>
+  <div class="demo">
+   <div class="shot"><div class="bar"><i></i><i></i><i></i>https://localhost/entregables/1</div><img alt="Error 404 al abrir el informe de otro cliente" src="{{shot:404}}"></div>
+   <div class="look"><h3>Qué mirar</h3><ul><li>Esta persona abrió el enlace de un informe que es de otro cliente.</li><li>El portal responde “no existe”, ni siquiera confirma que está ahí.</li></ul></div>
+  </div>
+  <div class="flow" data-flow>
+   <div class="row">
+    <div class="node bad" data-cap="Una persona de un cliente <b>abre el enlace</b> de un informe ajeno.">Abre un enlace ajeno</div><div class="sep">›</div>
+    <div class="node" data-cap="El portal compara <b>el cliente de ella</b> con el cliente del informe.">Compara clientes</div><div class="sep">›</div>
+    <div class="node" data-cap="No coinciden.">No coinciden</div><div class="sep">›</div>
+    <div class="node bad" data-cap="Responde <b>404</b>, como si no existiera.">Responde 404</div>
+   </div><div class="flow-cap"></div>
+  </div>
+ </div>
+ <aside class="notes"><b>30 s.</b> Cada consulta lleva el cliente de quien pregunta. Lo ajeno responde 404, igual que lo que no existe, para no dar pistas.</aside>
+</section>
+
+<!-- 14 PRUEBAS AUTOMATICAS -->
+<section class="slide" data-anim="tests" data-time="0:40">
+ <div class="in">
+  <div class="kicker">Calidad</div>
+  <h2>50 pruebas automáticas, todas en verde</h2>
+  <p class="lead">Cada regla de seguridad tiene una prueba que la rompe a propósito.</p>
+  <div class="grid tests">
+   <div class="card"><div class="num" data-count="15">0</div><p>Segundo factor y sesión: código malo, vencido, repetido, salto de paso, cookie falsa.</p><div class="bar2"><i data-w="30"></i></div></div>
+   <div class="card"><div class="num" data-count="8">0</div><p>Producción: claves cifradas, bloqueo por IP, sesión que caduca, códigos de recuperación.</p><div class="bar2"><i data-w="16"></i></div></div>
+   <div class="card"><div class="num" data-count="27">0</div><p>Módulos: clientes aislados, roles, cadena alterada, archivo alterado, firma de autorizaciones.</p><div class="bar2"><i data-w="54"></i></div></div>
+   <div class="card"><div class="num" data-count="50">0</div><p>En total. Se corren con un solo comando: <code>python -m unittest</code>.</p><div class="bar2"><i data-w="100"></i></div></div>
+  </div>
+  <div class="foot"><span>tests/ · unittest · se corren antes de cada entrega</span><span>14</span></div>
+ </div>
+ <aside class="notes"><b>40 s.</b> Las pruebas del proyecto pedían cuatro casos; nosotros tenemos 50. Incluyen intentos de ataque: cookie falsa, código repetido, otro cliente, archivo alterado, texto con código malicioso. Si se rompe una regla, una prueba falla.</aside>
+</section>
+
+<!-- 15 CIERRE -->
+<section class="slide" data-time="0:30">
+ <div class="in">
+  <div class="kicker">Para cerrar</div>
+  <div class="big">Funciona, está probado<br>y falta lo que no es software</div>
+  <div class="grid next">
+   <div class="card"><h3>Ya está</h3><ul><li>Entrada en dos pasos con app autenticadora.</li><li>Seis módulos funcionando.</li><li>HTTPS y todo en contenedores.</li><li>50 pruebas en verde.</li></ul></div>
+   <div class="card"><h3>Lo que sigue</h3><ul><li>Publicarlo en un servidor con dominio propio.</li><li>Revisión del código por alguien externo.</li><li>Respaldos aislados y prueba de restauración.</li><li>Aviso por correo y recuperación de contraseña.</li></ul></div>
+  </div>
+  <div class="foot"><span>Los datos del demo son inventados.</span><span>Gracias · ¿preguntas?</span></div>
+ </div>
+ <aside class="notes"><b>30 s.</b> Cerramos con lo que está y lo que falta. Somos honestos: el software cubre los controles que le tocan; escaneo de vulnerabilidades, respaldos y capacitación real son tareas de la empresa. Abrimos a preguntas.</aside>
+</section>
+
+</div></div>
+
+<div id="nt"></div>
+<div id="hud">
+ <button id="prev" aria-label="Anterior">←</button><button id="next" aria-label="Siguiente">→</button>
+ <span id="ct">1 / 1</span><div id="bar"><i></i></div>
+ <span id="tm"></span>
+ <button id="bn" title="Notas del orador (N)">Notas</button>
+ <button id="bd" title="Modo demo en vivo: salta las capturas (D)">Demo en vivo: no</button>
+ <button id="bf" title="Pantalla completa (F)">Pantalla completa</button>
+</div>
+
+<script>
+(function(){
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const deck=$('#deck'), slides=$$('.slide'); let i=0, demo=false, timers=[];
+const later=(fn,ms)=>{const t=setTimeout(fn,ms);timers.push(t);return t};
+const clear=()=>{timers.forEach(clearTimeout);timers=[]};
+function fit(){const s=Math.min(innerWidth/1280,(innerHeight-34)/720);deck.style.transform='scale('+s+')'}
+addEventListener('resize',fit);fit();
+
+function go(n,dir){
+  n=Math.max(0,Math.min(slides.length-1,n));
+  if(demo&&slides[n].hasAttribute('data-demo-skip')){let k=n;const d=dir||1;while(k>=0&&k<slides.length&&slides[k].hasAttribute('data-demo-skip'))k+=d;if(k>=0&&k<slides.length)n=k;}
+  i=n; slides.forEach((s,k)=>s.classList.toggle('active',k===i));
+  const s=slides[i]; clear(); s.classList.remove('play'); void s.offsetWidth; s.classList.add('play');
+  $('#ct').textContent=(i+1)+' / '+slides.length; $('#bar i').style.width=((i+1)/slides.length*100)+'%';
+  $('#tm').textContent='tiempo sugerido: '+(s.dataset.time||'');
+  const nt=$('.notes',s); $('#nt').innerHTML=nt?nt.innerHTML:'';
+  history.replaceState(null,'','#'+(i+1));
+  const a=s.dataset.anim; if(a&&anims[a])anims[a](s);
+  $$('[data-flow]',s).forEach(f=>flow(f));
+}
+const next=()=>go(i+1,1), prev=()=>go(i-1,-1);
+$('#next').onclick=next;$('#prev').onclick=prev;
+$('#bn').onclick=()=>$('#nt').classList.toggle('on');
+$('#bd').onclick=()=>{demo=!demo;$('#bd').textContent='Demo en vivo: '+(demo?'sí':'no')};
+$('#bf').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()};
+addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next()}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}
+  else if(e.key==='Home')go(0);else if(e.key==='End')go(slides.length-1);
+  else if(e.key==='n'||e.key==='N')$('#bn').click();
+  else if(e.key==='d'||e.key==='D')$('#bd').click();
+  else if(e.key==='f'||e.key==='F')$('#bf').click();
+});
+
+/* componente: flujo corto de pasos bajo las capturas */
+function flow(f){
+  const nodes=$$('.node',f), cap=$('.flow-cap',f); let k=0;
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function step(){
+    nodes.forEach((n,j)=>n.classList.toggle('on',j<=k&&j===k));
+    cap.innerHTML=nodes[k].dataset.cap||'';
+    k++; if(k>=nodes.length){later(()=>{nodes.forEach(n=>n.classList.remove('on'));cap.innerHTML='';k=0;later(step,500)},2600)}else later(step,1900);
+  }
+  if(reduce){nodes.forEach(n=>n.classList.add('on'));return}
+  later(step,600);
+}
+
+/* animaciones propias */
+const anims={
+ login(s){
+  const chip=$('#L-chip'),door=$('#L-door'),panel=$('#L-panel'),pkt=$('#L-pkt'),atk=$('#L-atk'),cap=$('#L-cap'),portal=$('#L-portal'),dots=$$('#L-dots i');
+  const setDot=n=>dots.forEach((d,k)=>d.classList.toggle('on',k===n));
+  const state=(c,t)=>{chip.className='chip '+c;chip.textContent=t};
+  const place=(el,x,y)=>{el.style.left=x+'px';el.style.top=y+'px'};
+  function run(){
+    state('anon','Sin sesión');door.classList.remove('open');panel.classList.remove('on');pkt.classList.remove('show');atk.classList.remove('show');portal.classList.remove('pulse');
+    setDot(0);cap.textContent='Empiezas sin sesión.';
+    later(()=>{setDot(1);cap.textContent='1 · Mandas tu usuario y contraseña.';pkt.textContent='usuario + contraseña';place(pkt,130,200);pkt.style.transition='none';void pkt.offsetWidth;pkt.style.transition='';pkt.classList.add('show');later(()=>place(pkt,440,200),60)},700);
+    later(()=>{pkt.classList.remove('show');portal.classList.add('pulse');cap.textContent='2 · El portal compara tu contraseña con la que tiene guardada.'},2000);
+    later(()=>{portal.classList.remove('pulse');state('pend','Pendiente de verificación');setDot(2);cap.textContent='Contraseña bien, pero todavía no entras: falta el segundo paso.'},3300);
+    later(()=>{atk.textContent='/panel directo';place(atk,130,260);atk.style.transition='none';void atk.offsetWidth;atk.style.transition='';atk.classList.add('show');later(()=>place(atk,560,250),60);cap.textContent='Si intentas abrir /panel directo…'},4800);
+    later(()=>{place(atk,300,290);cap.textContent='…rebota: la puerta sigue cerrada.'},6000);
+    later(()=>{atk.classList.remove('show');setDot(3);cap.textContent='3 · Mandas el código de 6 dígitos de tu app.';pkt.textContent='código 482 913';place(pkt,130,200);pkt.style.transition='none';void pkt.offsetWidth;pkt.style.transition='';pkt.classList.add('show');later(()=>place(pkt,440,200),60)},7200);
+    later(()=>{pkt.classList.remove('show');portal.classList.add('pulse');cap.textContent='El portal calcula el mismo código y revisa que no se haya usado.'},8500);
+    later(()=>{portal.classList.remove('pulse');state('auth','Autenticada');door.classList.add('open');panel.classList.add('on');setDot(4);cap.textContent='4 · Código bueno: la puerta se abre y entras al panel.'},9800);
+    later(run,13500);
+  }
+  run();
+ },
+ totp(s){
+  const ids=['T1','T2','T3','T4','T5'].map(x=>$('#'+x)),a=$('#T-a'),b=$('#T-b'),eq=$('#T-eq'),cap=$('#T-cap'),ring=$('#T-ring'),dots=$$('#T-dots i');
+  const setDot=n=>dots.forEach((d,k)=>d.classList.toggle('on',k===n));
+  const code=c=>{const v=((c*2654435761)>>>0)%1000000;const t=String(v).padStart(6,'0');return t.slice(0,3)+' '+t.slice(3)};
+  let counter=57231120;
+  function reset(){ids.forEach(x=>x.classList.remove('on'));a.textContent=b.textContent='––– –––';a.classList.add('dim');b.classList.add('dim');eq.classList.remove('on');ring.style.transition='none';ring.style.strokeDashoffset=0}
+  function run(){
+    reset();setDot(0);cap.textContent='Los dos lados tienen la misma clave (la del QR).';
+    later(()=>{ids[0].classList.add('on');ids[1].classList.add('on');setDot(1);cap.textContent='Los dos leen la hora y la dividen entre 30 segundos.'},1200);
+    later(()=>{ids[2].classList.add('on');setDot(2);cap.textContent='Cada uno mezcla clave y hora con HMAC-SHA1.'},2600);
+    later(()=>{ids[3].classList.add('on');ids[4].classList.add('on');setDot(3);cap.textContent='De la mezcla toman 4 bytes y los vuelven 6 dígitos.'},4000);
+    later(()=>{a.textContent=b.textContent=code(counter);a.classList.remove('dim');b.classList.remove('dim');eq.classList.add('on');setDot(4);cap.textContent='Mismo número en los dos lados, sin haberse hablado.';ring.style.transition='stroke-dashoffset 4.5s linear';ring.style.strokeDashoffset=94.25},5400);
+    later(()=>{counter++;ids.forEach(x=>x.classList.remove('on'));eq.classList.remove('on');b.classList.add('dim');a.classList.add('dim');cap.textContent='Pasan los segundos: la hora cambia y sale otro número. El anterior ya no sirve.'},10200);
+    later(()=>{ids.forEach(x=>x.classList.add('on'));a.textContent=b.textContent=code(counter);a.classList.remove('dim');b.classList.remove('dim');eq.classList.add('on');ring.style.transition='none';ring.style.strokeDashoffset=0},11800);
+    later(run,15500);
+  }
+  run();
+ },
+ chain(s){
+  const hs=['a41f9c','7be203','c9d815','e06a47'];const alt='3f5b0d';
+  const bk=['C1','C2','C3','C4'].map(x=>$('#'+x)),lnk=$$('#C-chain .lnk'),ban=$('#C-ban'),ok=$('#C-ok'),cap=$('#C-cap'),dots=$$('#C-dots i');
+  const setDot=n=>dots.forEach((d,k)=>d.classList.toggle('on',k===n));
+  const fill=(tampered)=>{
+    $('#C1h').textContent=hs[0]+'…';
+    ['C2','C3','C4'].forEach((c,k)=>{const prevShown=hs[k]+'…';$('#'+c+'p').textContent=prevShown});
+    $('#C2h').textContent=(tampered?alt:hs[1])+'…';$('#C3h').textContent=hs[2]+'…';$('#C4h').textContent=hs[3]+'…';
+    $('#C2t').textContent=tampered?'Pasa a Sofía: “sin notas”':'Pasa a Sofía: “entrega en mostrador”';
+  };
+  function run(){
+    bk.forEach(x=>x.classList.remove('in','bad'));lnk.forEach(x=>x.classList.remove('in','bad'));ban.classList.remove('on');ok.classList.remove('on');fill(false);setDot(0);
+    cap.textContent='Cada registro nuevo guarda la huella del anterior.';
+    [0,1,2,3].forEach(k=>later(()=>{bk[k].classList.add('in');if(k>0)lnk[k-1].classList.add('in');setDot(Math.min(k,1))},500+k*800));
+    later(()=>{ok.classList.add('on');cap.textContent='Al abrir la evidencia, el portal recalcula toda la cadena: todo cuadra.'},4100);
+    later(()=>{ok.classList.remove('on');setDot(2);cap.textContent='Ahora alguien edita el registro 2 directo en la base de datos…';fill(true);bk[1].classList.add('bad')},6800);
+    later(()=>{setDot(3);cap.textContent='…su huella cambia y el registro 3 ya no coincide con lo que guardó.';lnk[1].classList.add('bad');bk[2].classList.add('bad');$('#C3p').innerHTML='<span class="mis">'+hs[1]+'… ≠ '+alt+'…</span>'},8800);
+    later(()=>{lnk[2].classList.add('bad');bk[3].classList.add('bad');ban.classList.add('on');cap.textContent='Cambiar un solo registro rompe todos los que siguen: por eso se nota.'},10600);
+    later(run,15200);
+  }
+  run();
+ },
+ tests(s){
+  $$('[data-count]',s).forEach(el=>{const to=+el.dataset.count,t0=performance.now();(function tick(t){const p=Math.min(1,(t-t0)/1100);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(tick)})(t0)});
+  $$('[data-w]',s).forEach(el=>{el.style.width='0';later(()=>el.style.width=el.dataset.w+'%',60)});
+ }
+};
+
+go(Math.max(0,(parseInt(location.hash.slice(1))||1)-1));
+})();
+</script>
+</body>
+</html>

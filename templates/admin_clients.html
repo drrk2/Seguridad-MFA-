@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_macros.html" import empty %}
+{% block heading %}Clientes{% endblock %}
+{% block lead %}Las empresas a las que SIM les da servicio. Cada usuario de cliente ve solo lo suyo.{% endblock %}
+{% block body %}
+<div class="cols">
+  <section aria-labelledby="lista">
+    <div class="sec-h"><h2 id="lista">Clientes registrados</h2></div>
+    {% if clients %}
+    <div class="ledger-wrap"><table class="ledger">
+      <thead><tr><th scope="col" class="num">N.º</th><th scope="col">Nombre</th></tr></thead>
+      <tbody>{% for c in clients %}<tr><td class="num">{{ c.id }}</td><th scope="row">{{ c.name }}</th></tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}{{ empty('box', 'Todavía no hay clientes. Crea el primero.') }}{% endif %}
+  </section>
+  <form class="panel" method="post" action="{{url_for('admin_clients')}}">
+    <input type="hidden" name="csrf" value="{{csrf}}">
+    <h2>Nuevo cliente</h2>
+    <p class="help">Después podrás crear usuarios para este cliente.</p>
+    <div class="field"><label for="name">Nombre</label><input id="name" name="name" maxlength="120" required></div>
+    <button class="btn" type="submit">Crear cliente</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+# One command: python setup.py && docker compose up -d --build
+services:
+  portal:
+    build: .
+    env_file: .env
+    expose: ["8000"]
+    volumes: ["portal-data:/data"]
+    restart: unless-stopped
+  caddy:
+    image: caddy:2
+    depends_on: [portal]
+    ports: ["80:80", "443:443"]
+    environment:
+      SIM_DOMAIN: ${SIM_DOMAIN:-localhost}
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy-data:/data"]
+    restart: unless-stopped
+volumes:
+  portal-data:
+  caddy-data:

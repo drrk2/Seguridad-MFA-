@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_macros.html" import clientselect %}
+{% block heading %}Nueva autorización{% endblock %}
+{% block lead %}Describe qué se va a probar y cuándo. El cliente la revisa y decide si la acepta.{% endblock %}
+{% block body %}
+<form class="panel form-wide" method="post" action="{{url_for('authorization_new')}}">
+  <input type="hidden" name="csrf" value="{{csrf}}">
+  {{ clientselect(clients, me) }}
+  <div class="field">
+    <label for="title">Título</label>
+    <input id="title" name="title" maxlength="160" required aria-describedby="title-help">
+    <p class="help" id="title-help">Por ejemplo: Pruebas de la red interna, marzo.</p>
+  </div>
+  <div class="field">
+    <label for="scope">Alcance</label>
+    <textarea id="scope" name="scope" rows="3" maxlength="2000" required aria-describedby="scope-help"></textarea>
+    <p class="help" id="scope-help">Qué se puede hacer y qué no.</p>
+  </div>
+  <div class="field">
+    <label for="assets">Activos</label>
+    <textarea id="assets" name="assets" rows="3" maxlength="2000" required aria-describedby="assets-help"></textarea>
+    <p class="help" id="assets-help">Direcciones, sistemas o aplicaciones que entran en las pruebas.</p>
+  </div>
+  <div class="grid2">
+    <div class="field">
+      <label for="window_start">Inicio de la ventana (UTC)</label>
+      <input type="datetime-local" id="window_start" name="window_start" required>
+    </div>
+    <div class="field">
+      <label for="window_end">Fin de la ventana (UTC)</label>
+      <input type="datetime-local" id="window_end" name="window_end" required>
+    </div>
+  </div>
+  <div class="field">
+    <label for="emergency_contact">Contacto de emergencia</label>
+    <input id="emergency_contact" name="emergency_contact" maxlength="300" required aria-describedby="emerg-help">
+    <p class="help" id="emerg-help">Nombre y teléfono de quien atiende si algo sale mal durante las pruebas.</p>
+  </div>
+  <div class="actions"><button class="btn" type="submit">Crear autorización</button><a class="btn btn-quiet" href="{{url_for('authorizations')}}">Cancelar</a></div>
+</form>
+{% endblock %}

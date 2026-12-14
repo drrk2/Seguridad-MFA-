@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ic, empty, hashfull, filesize, hash %}
+{% block heading %}{{ d.title }}{% endblock %}
+{% block lead %}Versión {{ d.version }} de este entregable para {{ client }}.{% endblock %}
+{% block action %}
+<a class="btn" href="{{url_for('deliverable_download',did=d.id)}}">{{ ic('download') }}Descargar</a>
+{% if me.role in ('client_admin','client_reader') and not acked %}
+<form method="post" action="{{url_for('deliverable_ack',did=d.id)}}"><input type="hidden" name="csrf" value="{{csrf}}"><button class="btn btn-sec" type="submit">Confirmar recepción</button></form>
+{% endif %}
+{% if acked %}<span class="sello sello-ack">Recepción confirmada</span>{% endif %}
+{% endblock %}
+{% block body %}
+<dl class="ficha">
+  <dt>Cliente</dt><dd>{{ client }}</dd>
+  <dt>Archivo</dt><dd>{{ d.filename }}</dd>
+  <dt>Tamaño</dt><dd>{{ filesize(d.size) }}</dd>
+  <dt>Publicado</dt><dd>{{ d.ts|dt }}</dd>
+  <dt>Huella SHA-256</dt><dd>{{ hashfull(d.sha256) }}</dd>
+</dl>
+
+<section class="sec" aria-labelledby="versiones">
+  <div class="sec-h"><h2 id="versiones">Versiones</h2></div>
+  <div class="ledger-wrap"><table class="ledger">
+    <thead><tr><th scope="col" class="num">Versión</th><th scope="col">Fecha</th><th scope="col">Huella SHA-256</th></tr></thead>
+    <tbody>{% for v in versions %}<tr><td class="num"><a href="{{url_for('deliverable_view',did=v.id)}}">v{{ v.version }}</a></td><td>{{ v.ts|dt }}</td><td>{{ hash(v.sha256) }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+
+<section class="sec" aria-labelledby="acuses">
+  <div class="sec-h"><h2 id="acuses">Acuses y descargas</h2></div>
+  {% if receipts %}
+  <div class="ledger-wrap"><table class="ledger">
+    <thead><tr><th scope="col">Usuario</th><th scope="col">Tipo</th><th scope="col">Fecha</th><th scope="col">IP</th></tr></thead>
+    <tbody>{% for r in receipts %}<tr><td>{{ r.username }}</td><td>{{ 'Acuse de recibo' if r.kind == 'ack' else 'Descarga' if r.kind == 'download' else r.kind }}</td><td>{{ r.ts|dt }}</td><td class="mono">{{ r.ip }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}
+  {{ empty('book', 'Nadie ha descargado ni confirmado este entregable todavía.') }}
+  {% endif %}
+</section>
+{% endblock %}

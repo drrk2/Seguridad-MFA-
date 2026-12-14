@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% set step = 2 %}
+{% block heading %}Escribe tu código{% endblock %}
+{% block lead %}Hola, {{ username }}. Abre tu app autenticadora y escribe el código de 6 dígitos que aparece.{% endblock %}
+{% block body %}
+{% if demo is defined and demo and demo.show_code and demo_code is defined %}
+<div class="demo-code"><div><b>Solo demostración: código válido ahora</b><span class="big">{{ demo_code }}</span></div><button type="button" class="btn btn-sec btn-sm js-only" data-copy="{{ demo_code }}">Copiar</button></div>
+{% endif %}
+<form method="post">
+  <input type="hidden" name="csrf" value="{{csrf}}">
+  <div class="field" data-otp>
+    <label for="code">Código de 6 dígitos</label>
+    <div class="otp-row">
+      <input class="otp-plain" id="code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autofocus autocomplete="one-time-code" aria-describedby="code-help">
+      {% if server_now is defined %}
+      <div class="countdown" data-countdown>
+        <span class="ring-box"><svg class="ring" viewBox="0 0 52 52" aria-hidden="true" focusable="false"><circle class="ring-bg" cx="26" cy="26" r="22"/><circle class="ring-fg" cx="26" cy="26" r="22"/></svg><span class="count-n" role="timer" aria-label="Segundos restantes">30</span></span>
+        <span class="count-c">El código cambia cada 30 segundos</span>
+      </div>
+      {% endif %}
+    </div>
+    <p class="help" id="code-help">Es el número que aparece junto a SIM Aliado Seguro.</p>
+  </div>
+  <button class="btn btn-block" type="submit">Entrar</button>
+</form>
+<p class="links"><a href="{{url_for('recover')}}">Perdí mi app: usar un código de recuperación</a></p>
+{% endblock %}

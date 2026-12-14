@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% set plain = true %}
+{% set step = 3 %}
+{% block heading %}Guarda tus códigos de recuperación{% endblock %}
+{% block lead %}Si pierdes tu app autenticadora, cada código te deja entrar una vez. No los volveremos a mostrar.{% endblock %}
+{% block body %}
+<div class="ticket" id="codes">
+  <p class="ticket-h"><span>SIM Aliado Seguro · Códigos de recuperación</span>{% if me %}<small>Cuenta: {{ me.username }}</small>{% endif %}</p>
+  <ul class="ticket-codes">{% for c in codes %}<li><code>{{c}}</code></li>{% endfor %}</ul>
+</div>
+<div class="actions noprint" style="margin-top:0">
+  <button type="button" class="btn btn-sec btn-sm js-only" data-copy-target="#codes">Copiar todos</button>
+  <button type="button" class="btn btn-sec btn-sm js-only" data-download-target="#codes">Descargar .txt</button>
+  <button type="button" class="btn btn-sec btn-sm js-only" data-print>Imprimir</button>
+</div>
+<div class="field noprint" style="margin-top:20px">
+  <label class="check js-only" for="guardado"><input type="checkbox" id="guardado" data-gate="#continuar"> Ya guardé mis códigos</label>
+</div>
+<a class="btn btn-block noprint" id="continuar" href="{{url_for('panel')}}">Continuar al portal</a>
+{% endblock %}

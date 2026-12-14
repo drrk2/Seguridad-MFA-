@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import kind %}
+{% block heading %}#{{ t.id }} {{ t.title }}{% endblock %}
+{% block lead %}Cliente: {{ client }} · Abierto el {{ t.ts|dt }}{% endblock %}
+{% block action %}{{ kind(t.kind) }}<span class="sello sello-{{ t.severity }} sev-{{ t.severity }}">{{ t.severity|sev }}</span><span class="sello sello-{{ t.status }}">{{ t.status|estado }}</span>{% endblock %}
+{% block body %}
+<section class="panel" aria-labelledby="detalle">
+  <h2 id="detalle">Descripción</h2>
+  <p class="pre">{{ t.body }}</p>
+</section>
+<section aria-labelledby="comentarios">
+  <div class="sec-h"><h2 id="comentarios">Comentarios</h2></div>
+  {% if comments %}
+  <ul class="talk">{% for c in comments %}<li><b>{{ c.username }}</b><small>{{ c.ts|dt }}</small><p class="pre">{{ c.body }}</p></li>{% endfor %}</ul>
+  {% else %}<p class="muted">Todavía no hay comentarios.</p>{% endif %}
+</section>
+<form class="panel form" method="post" action="{{url_for('ticket_view',tid=t.id)}}">
+  <input type="hidden" name="csrf" value="{{csrf}}">
+  <div class="field">
+    <label for="body">Escribir un comentario</label>
+    <textarea id="body" name="body" rows="4" maxlength="4000"></textarea>
+  </div>
+  {% if me.role in ('consultant','forensic','sim_admin') %}
+  <div class="field">
+    <label for="status">Estado</label>
+    <select id="status" name="status">{% for s in states %}<option value="{{s}}"{% if s==t.status %} selected{% endif %}>{{ s|estado }}</option>{% endfor %}</select>
+  </div>
+  {% endif %}
+  <div class="actions"><button class="btn" type="submit">Guardar</button></div>
+</form>
+{% endblock %}

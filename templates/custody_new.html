@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_macros.html" import drop, clientselect %}
+{% block heading %}Registrar evidencia{% endblock %}
+{% block lead %}Se guarda cifrada y queda con tu nombre como primer custodio.{% endblock %}
+{% block body %}
+<form class="panel form" method="post" enctype="multipart/form-data" action="{{url_for('custody_new')}}">
+  <input type="hidden" name="csrf" value="{{csrf}}">
+  {{ clientselect(clients, me) }}
+  <div class="field">
+    <label for="case_ref">Caso</label>
+    <input id="case_ref" name="case_ref" maxlength="80" required aria-describedby="case-help">
+    <p class="help" id="case-help">La clave del caso, por ejemplo CASO-2025-014.</p>
+  </div>
+  <div class="field">
+    <label for="description">Descripción</label>
+    <textarea id="description" name="description" rows="4" maxlength="2000" required aria-describedby="desc-help"></textarea>
+    <p class="help" id="desc-help">Qué es y de dónde viene este archivo.</p>
+  </div>
+  {{ drop('Hasta 20 MB. Anota la huella que calculamos: sirve para comprobar el archivo después.') }}
+  <div class="actions"><button class="btn" type="submit">Registrar</button><a class="btn btn-quiet" href="{{url_for('custody')}}">Cancelar</a></div>
+</form>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ic, hash, hashfull, filesize, drop %}
+{% block heading %}Caso {{ e.case_ref }}{% endblock %}
+{% block lead %}{{ e.filename }} · {{ filesize(e.size) }} · registrado el {{ e.ts|dt }}{% endblock %}
+{% block action %}{% if can_act %}<a class="btn btn-sec" href="{{url_for('custody_download',eid=e.id)}}">{{ ic('download') }}Descargar evidencia</a>{% endif %}{% endblock %}
+{% block body %}
+{% if ok %}
+<div class="banner banner-ok" role="status">{{ ic('check') }}<p><strong>Cadena íntegra.</strong> La cadena está completa: cada registro enlaza con el anterior.</p></div>
+{% else %}
+<div class="banner banner-bad" role="alert">{{ ic('alert') }}<p><strong>CADENA ALTERADA:</strong> algún registro fue modificado.</p></div>
+{% endif %}
+<dl class="ficha">
+  <dt>Cliente</dt><dd>{{ client }}</dd>
+  <dt>Custodio actual</dt><dd>{{ custodian }}</dd>
+  <dt>Descripción</dt><dd class="pre">{{ e.description }}</dd>
+  <dt>Huella SHA-256</dt><dd>{{ hashfull(e.sha256) }}</dd>
+</dl>
+
+<section class="sec" aria-labelledby="historial">
+  <div class="sec-h"><h2 id="historial">Historial de custodia</h2></div>
+  <ol class="timeline">
+  {% for l in entries %}
+    <li>
+      <div class="tl-head"><b>{{ l.action|accion }}</b><span class="tl-meta">{{ l.actor }}{% if l.target %} → {{ l.target }}{% endif %} · {{ l.ts|dt }}</span></div>
+      {% if l.note %}<p class="tl-note">{{ l.note }}</p>{% endif %}
+      {{ hash(l.entry_hash) }}
+    </li>
+  {% endfor %}
+  </ol>
+</section>
+{% if can_act %}
+<div class="cols sec">
+  <form class="panel" method="post" action="{{url_for('custody_transfer',eid=e.id)}}" data-confirm="¿Transferir la custodia? Dejarás de poder transferirla.">
+    <input type="hidden" name="csrf" value="{{csrf}}">
+    <h2>Transferir custodia</h2>
+    <p class="help">La persona que elijas será el nuevo custodio.</p>
+    <div class="field">
+      <label for="to">Nuevo custodio</label>
+      <select id="to" name="to" required>{% for s in staff %}{% if s.id != e.custodian_id %}<option value="{{s.id}}">{{ s.username }} ({{ s.role|rol }})</option>{% endif %}{% endfor %}</select>
+    </div>
+    <div class="field">
+      <label for="note">Nota</label>
+      <textarea id="note" name="note" rows="2" maxlength="500" aria-describedby="note-help"></textarea>
+      <p class="help" id="note-help">Opcional. Queda en el historial.</p>
+    </div>
+    <button class="btn" type="submit">Transferir</button>
+  </form>
+  <form class="panel" method="post" enctype="multipart/form-data" action="{{url_for('custody_verify',eid=e.id)}}">
+    <input type="hidden" name="csrf" value="{{csrf}}">
+    <h2>Comprobar un archivo</h2>
+    <p class="help">Sube una copia y revisamos que su huella sea la misma.</p>
+    {{ drop('Hasta 20 MB. El resultado queda en el historial.') }}
+    <button class="btn" type="submit">Comprobar</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

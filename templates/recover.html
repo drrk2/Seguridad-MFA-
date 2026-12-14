@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% set step = 2 %}
+{% block heading %}Código de recuperación{% endblock %}
+{% block lead %}Escribe uno de los códigos que guardaste cuando activaste tu app. Cada uno sirve una sola vez.{% endblock %}
+{% block body %}
+<form method="post">
+  <input type="hidden" name="csrf" value="{{csrf}}">
+  <div class="field">
+    <label for="code">Código de recuperación</label>
+    <input id="code" name="code" maxlength="11" required autofocus autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX" aria-describedby="code-help">
+    <p class="help" id="code-help">Tiene 10 caracteres separados por un guion.</p>
+  </div>
+  <button class="btn btn-block" type="submit">Entrar</button>
+</form>
+<p class="links"><a href="{{url_for('verify')}}">Volver al código de la app</a></p>
+{% endblock %}

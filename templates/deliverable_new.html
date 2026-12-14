@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "_macros.html" import drop, clientselect %}
+{% block heading %}Subir entregable{% endblock %}
+{% block lead %}Elige el archivo y ponle un título. Si ya existe uno con ese título para el cliente, se guarda como una versión nueva.{% endblock %}
+{% block body %}
+<form class="panel form" method="post" enctype="multipart/form-data" action="{{url_for('deliverable_new')}}">
+  <input type="hidden" name="csrf" value="{{csrf}}">
+  {{ clientselect(clients, me) }}
+  <div class="field">
+    <label for="title">Título</label>
+    <input id="title" name="title" maxlength="160" required aria-describedby="title-help">
+    <p class="help" id="title-help">Por ejemplo: Informe de pruebas, tercer trimestre.</p>
+  </div>
+  {{ drop('Hasta 20 MB. El archivo se guarda cifrado.') }}
+  <div class="actions"><button class="btn" type="submit">Subir archivo</button><a class="btn btn-quiet" href="{{url_for('deliverables')}}">Cancelar</a></div>
+</form>
+{% endblock %}

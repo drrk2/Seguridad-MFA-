@@ -1,0 +1,87 @@
+{% macro ic(n, cls='') -%}
+<svg class="ic {{ cls }}" aria-hidden="true" focusable="false"><use href="#i-{{ n }}"/></svg>
+{%- endmacro %}
+
+{% macro il(n, cls='') -%}
+<svg class="il {{ cls }}" viewBox="0 0 96 72" aria-hidden="true" focusable="false"><use href="#il-{{ n }}"/></svg>
+{%- endmacro %}
+
+{% macro hash(h) -%}
+{%- if h -%}
+<span class="hash"><span class="hash-v" title="{{ h }}">{{ h[:10] }}…{{ h[-6:] }}</span><button type="button" class="copy js-only" data-copy="{{ h }}" aria-label="Copiar huella completa">Copiar</button></span>
+{%- endif -%}
+{%- endmacro %}
+
+{% macro hashfull(h) -%}
+<span class="hashfull"><span class="mono">{{ h }}</span><button type="button" class="copy js-only" data-copy="{{ h }}" aria-label="Copiar huella completa">Copiar</button></span>
+{%- endmacro %}
+
+{% macro filesize(n) -%}
+{%- if n is none -%}—
+{%- elif n < 1024 -%}{{ n }} B
+{%- elif n < 1048576 -%}{{ '%.1f'|format(n / 1024) }} KB
+{%- else -%}{{ '%.1f'|format(n / 1048576) }} MB
+{%- endif -%}
+{%- endmacro %}
+
+{% macro kind(k) -%}
+<span class="sello sello-{{ k }}">{{ 'Alerta' if k == 'alert' else 'Solicitud' }}</span>
+{%- endmacro %}
+
+{% macro empty(art, text, href=none, label=none) -%}
+<div class="empty">
+  {{ il(art) }}
+  <p>{{ text }}</p>
+  {%- if href and label %}<a class="btn" href="{{ href }}">{{ label }}</a>{% endif %}
+</div>
+{%- endmacro %}
+
+{# Zona de carga: input de archivo real dentro de una etiqueta con borde punteado #}
+{% macro drop(help='Hasta 20 MB.') -%}
+<div class="field">
+  <label for="file">Archivo</label>
+  <label class="drop" data-drop data-max="20971520">
+    <input class="drop-input" type="file" id="file" name="file" required aria-describedby="file-help">
+    <span class="drop-art">{{ ic('upload') }}</span>
+    <span class="drop-text"><strong>Elige un archivo</strong> o arrástralo hasta aquí</span>
+  </label>
+  <p class="help" id="file-help">{{ help }}</p>
+  <div class="drop-info" data-drop-info hidden aria-live="polite">
+    <p><strong data-drop-name></strong> · <span data-drop-size></span></p>
+    <p class="drop-hash" data-drop-hash-row hidden><span class="hash-v mono" data-drop-hash></span><span class="cap">Huella calculada en tu equipo antes de subir</span></p>
+  </div>
+</div>
+{%- endmacro %}
+
+{# Campo de contraseña con botón Mostrar y, opcionalmente, medidor de fuerza #}
+{% macro password(id, name, label, auto, help='', strength=false, minlength=none) -%}
+<div class="field">
+  <label for="{{ id }}">{{ label }}</label>
+  <div class="pw">
+    <input type="password" id="{{ id }}" name="{{ name }}" required autocomplete="{{ auto }}"{% if minlength %} minlength="{{ minlength }}"{% endif %}{% if strength %} data-strength="#fuerza-{{ id }}"{% endif %}{% if help %} aria-describedby="{{ id }}-help"{% endif %}>
+    <button type="button" class="pw-toggle js-only" data-toggle-pw aria-pressed="false" aria-controls="{{ id }}">Mostrar</button>
+  </div>
+  {% if help %}<p class="help" id="{{ id }}-help">{{ help }}</p>{% endif %}
+  {% if strength %}
+  <div class="strength" id="fuerza-{{ id }}" hidden>
+    <div class="bar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <p class="strength-label" aria-live="polite" data-strength-label>&nbsp;</p>
+    <ul class="checks">
+      <li data-check="len">12 o más caracteres<span class="sr" data-state></span></li>
+      <li data-check="case">Mayúsculas y minúsculas<span class="sr" data-state></span></li>
+      <li data-check="num">Al menos un número<span class="sr" data-state></span></li>
+    </ul>
+  </div>
+  {% endif %}
+</div>
+{%- endmacro %}
+
+{% macro clientselect(clients, me) -%}
+{%- if me.role in ('consultant','forensic','sim_admin') -%}
+<div class="field">
+  <label for="client_id">Cliente</label>
+  <select id="client_id" name="client_id" required>{% for c in clients %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select>
+  <p class="help">El cliente que verá este registro.</p>
+</div>
+{%- endif -%}
+{%- endmacro %}

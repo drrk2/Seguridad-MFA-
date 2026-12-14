@@ -1,0 +1,6 @@
+# TLS termination. SIM_DOMAIN=portal.ejemplo.mx -> automatic Let's Encrypt certificate.
+# SIM_DOMAIN=localhost (default) -> Caddy's internal CA, for local testing.
+{$SIM_DOMAIN:localhost} {
+	encode gzip
+	reverse_proxy portal:8000
+}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_macros.html" import empty %}
+{% block heading %}Capacitación{% endblock %}
+{% block lead %}Cursos de seguridad para tu equipo. Inscríbete y un administrador marca cuando termines.{% endblock %}
+{% block body %}
+{% if courses %}
+<div class="ledger-wrap"><table class="ledger">
+  <thead><tr><th scope="col">Curso</th><th scope="col">Descripción</th><th scope="col" class="num">Horas</th><th scope="col"><span class="sr">Tu estado</span></th></tr></thead>
+  <tbody>
+  {% for c in courses %}
+  <tr><th scope="row" class="wrap">{{ c.title }}</th><td>{{ c.description }}</td><td class="num">{{ c.hours }}</td>
+  <td class="row-actions">{% if c.id in mine %}<span class="sello sello-{{ mine[c.id] }}">{{ mine[c.id]|estado }}</span>{% else %}<form method="post" action="{{url_for('training_enroll',cid=c.id)}}"><input type="hidden" name="csrf" value="{{csrf}}"><button class="btn btn-sec btn-sm" type="submit">Inscribirme</button></form>{% endif %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+{{ empty('book', 'Todavía no hay cursos disponibles.') }}
+{% endif %}
+
+{% if me.role == 'sim_admin' %}
+<div class="cols sec">
+  <form class="panel" method="post" action="{{url_for('course_new')}}">
+    <input type="hidden" name="csrf" value="{{csrf}}">
+    <h2>Crear curso</h2>
+    <p class="help">Aparece en la lista de todos los usuarios.</p>
+    <div class="field"><label for="title">Título</label><input id="title" name="title" maxlength="120" required></div>
+    <div class="field"><label for="description">Descripción</label><input id="description" name="description" maxlength="500" required aria-describedby="d-help"><p class="help" id="d-help">Una frase sobre qué se aprende.</p></div>
+    <div class="field"><label for="hours">Horas</label><input type="number" id="hours" name="hours" min="1" max="400" required aria-describedby="h-help"><p class="help" id="h-help">Entre 1 y 400.</p></div>
+    <button class="btn" type="submit">Crear curso</button>
+  </form>
+  <section aria-labelledby="pendientes">
+    <div class="sec-h"><h2 id="pendientes">Inscripciones pendientes</h2></div>
+    {% if pending %}
+    <div class="ledger-wrap"><table class="ledger">
+      <thead><tr><th scope="col" class="num">N.º</th><th scope="col">Usuario</th><th scope="col">Curso</th><th scope="col"><span class="sr">Acción</span></th></tr></thead>
+      <tbody>{% for p in pending %}<tr><td class="num">{{ p.id }}</td><td>{{ p.username }}</td><td>{{ p.title }}</td><td class="row-actions"><form method="post" action="{{url_for('enrollment_complete',eid=p.id)}}"><input type="hidden" name="csrf" value="{{csrf}}"><button class="btn btn-sec btn-sm" type="submit" data-confirm="¿Marcar este curso como completado para {{ p.username }}?">Marcar completado</button></form></td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}
+    {{ empty('ok', 'No hay inscripciones pendientes.') }}
+    {% endif %}
+  </section>
+</div>
+{% endif %}
+{% endblock %}

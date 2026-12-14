@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ic, hashfull, password %}
+{% block heading %}{{ a.title }}{% endblock %}
+{% block lead %}Autorización para {{ client }}.{% endblock %}
+{% block action %}<span class="sello sello-{{ a.status }}">{{ a.status|estado }}</span>{% if can_revoke %}
+<form method="post" action="{{url_for('authorization_revoke',aid=a.id)}}"><input type="hidden" name="csrf" value="{{csrf}}"><button class="btn btn-danger" type="submit" data-confirm="¿Revocar esta autorización? El cliente verá que ya no está vigente.">Revocar</button></form>{% endif %}{% endblock %}
+{% block body %}
+{% if now > a.window_end %}<div class="notice notice-warn" style="margin-bottom:22px">{{ ic('alert') }}<p>La ventana de trabajo ya terminó.</p></div>{% endif %}
+<dl class="ficha">
+  <dt>Cliente</dt><dd>{{ client }}</dd>
+  <dt>Alcance</dt><dd class="pre">{{ a.scope }}</dd>
+  <dt>Activos</dt><dd class="pre">{{ a.assets }}</dd>
+  <dt>Ventana (UTC)</dt><dd>{{ a.window_start|dt }} → {{ a.window_end|dt }}</dd>
+  <dt>Contacto de emergencia</dt><dd>{{ a.emergency_contact }}</dd>
+  <dt>Creada</dt><dd>{{ a.ts|dt }} por {{ names.get(a.created_by, '?') }}</dd>
+  {% if a.decided_by %}<dt>Decisión</dt><dd>{{ names.get(a.decided_by, '?') }} · {{ a.decided_ts|dt }}</dd>{% endif %}
+  <dt>Huella de los términos</dt><dd>{{ hashfull(a.terms_hash) }}</dd>
+</dl>
+{% if can_decide %}
+<form class="panel form" method="post" action="{{url_for('authorization_decide',aid=a.id)}}">
+  <input type="hidden" name="csrf" value="{{csrf}}">
+  <h2>Tu decisión</h2>
+  <p class="help">Escribe tu contraseña para confirmar que eres tú quien decide.</p>
+  {{ password('password', 'password', 'Contraseña', 'current-password') }}
+  <div class="actions" style="margin-top:0">
+    <button class="btn" type="submit" name="decision" value="accepted">Aceptar</button>
+    <button class="btn btn-danger" type="submit" name="decision" value="rejected" data-confirm="¿Rechazar esta autorización?">Rechazar</button>
+  </div>
+</form>
+{% endif %}
+{% endblock %}
