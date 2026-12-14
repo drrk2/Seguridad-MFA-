@@ -184,15 +184,49 @@ code,.mono{font-family:var(--mono)}
 .next li::marker{color:var(--verde)}
 .big{font-family:var(--serif);font-size:64px;line-height:1.05}
 
+
+/* bloques nuevos */
+.fac{display:grid;grid-template-columns:1fr 90px 1fr;align-items:center;margin-top:30px}
+.facard{background:var(--tarjeta);border:2px solid var(--tinta);border-radius:14px;padding:24px 26px;text-align:center}
+.facard svg{margin-bottom:8px}
+.facard .t{font-family:var(--serif);font-size:34px;line-height:1.1}
+.facard .s{font-size:19px;color:var(--tinta2);margin:8px 0 14px}
+.plus{font-family:var(--serif);font-size:64px;color:var(--verde);text-align:center}
+.slide.play .facard:nth-child(1){animation:rise .5s both}.slide.play .plus{animation:rise .4s .12s both}.slide.play .facard:nth-child(3){animation:rise .5s .25s both}
+.punch{margin-top:28px;font-family:var(--serif);font-size:30px;text-align:center}
+.punch em{font-style:normal;color:var(--verde)}
+.two{display:grid;grid-template-columns:.95fr 1.05fr;gap:28px;margin-top:14px;align-items:start}
+.tree{background:var(--tarjeta);border:1px solid var(--linea);border-radius:10px;padding:14px 16px;font-family:var(--mono);font-size:15px;line-height:1.9}
+.tree div{display:grid;grid-template-columns:120px 1fr auto;gap:10px;align-items:center}
+.tree .d{font-family:var(--sans);font-size:14px;color:var(--tinta2)}
+.tree .m{font-family:var(--sans);font-size:10.5px;font-weight:700;letter-spacing:.05em;padding:1px 7px;border-radius:4px;background:var(--verdeclaro);color:var(--verde);border:1px solid #9cc8b0;white-space:nowrap}
+.tree .m.v{background:var(--azulfondo);color:var(--azul);border-color:#9fb6c8}.tree .m.r{background:var(--ambarfondo);color:var(--ambar);border-color:#d9b56b}
+.facts{list-style:none;margin-top:8px}
+.facts li{font-size:16px;line-height:1.4;margin:0 0 7px;padding-left:18px;position:relative}
+.facts li::before{content:"";position:absolute;left:0;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--verde)}
+.pulseb{animation:pulseb 1.8s ease-in-out infinite}
+@keyframes pulseb{0%,100%{stroke-width:3}50%{stroke-width:6}}
+.scn{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:16px}
+.sc{background:var(--tarjeta);border:1px solid var(--linea);border-top:6px solid var(--verde);border-radius:10px;padding:16px 20px}
+.sc.bad{border-top-color:var(--ladrillo)}
+.sc .n{font-family:var(--serif);font-size:44px;line-height:1;color:var(--verde)}.sc.bad .n{color:var(--ladrillo)}
+.sc h3{font-family:var(--serif);font-size:25px;margin:4px 0 10px}
+.sc ol{margin:0 0 0 20px;font-size:17px;line-height:1.5}
+.sc .res{margin-top:12px;font-weight:700;font-size:17px}
+.slide.play .sc{animation:rise .45s both}.slide.play .sc:nth-child(2){animation-delay:.12s}.slide.play .sc:nth-child(3){animation-delay:.24s}
+.reto{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:24px}
+.reto h3{font-size:23px;margin:6px 0 8px}
+.reto .num{font-size:40px}
+.lessons{margin-top:24px;font-size:19px;line-height:1.5;background:var(--verdeclaro);border:1px solid #9cc8b0;border-radius:8px;padding:14px 18px}
+.chk{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
+.chk span{background:var(--verdeclaro);color:var(--verde);border:1px solid #9cc8b0;border-radius:999px;padding:6px 16px;font-weight:700;font-size:16px}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{#hud,#nt{display:none}.slide{display:block!important;position:relative;page-break-after:always}}
 </style>
 </head>
 <body>
-<div id="stage"><div id="deck">
-
-<!-- 1 PORTADA -->
-<section class="slide cover" data-time="0:20">
+<div id="stage"><div id="deck"><section class="slide cover" data-time="0:05">
  <div class="in">
   <div>
    <div class="kicker">Seguridad Informática y Análisis Forense · UVM</div>
@@ -215,49 +249,77 @@ code,.mono{font-family:var(--mono)}
    <rect x="332" y="150" width="14" height="30" rx="3" fill="#EDE6D6"/><rect x="332" y="210" width="14" height="30" rx="3" fill="#EDE6D6"/>
   </svg>
  </div>
- <aside class="notes"><b>20 s.</b> Nos presentamos y decimos de qué trata: un portal web para una empresa de seguridad informática. Hoy vamos a ver cómo está armado, con qué herramientas, y cómo funciona por dentro, con animaciones y la demo.</aside>
+ <aside class="notes"><b>5 s.</b> Nos presentamos y pasamos directo al problema. No leemos la diapositiva.</aside>
 </section>
 
-<!-- 2 PROBLEMA -->
-<section class="slide" data-time="0:45">
+<section class="slide" data-time="0:35">
  <div class="in">
-  <div class="kicker">El problema</div>
-  <h2>Hoy la información más delicada viaja por correo</h2>
-  <p class="lead">SIM guarda informes de vulnerabilidades, pruebas de intrusión y evidencia digital de sus clientes. No tiene un lugar único para entregarlos.</p>
-  <div class="grid prob">
-   <div class="card"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><div><h3>Informes que llegan a la persona equivocada</h3><p>Un correo mal dirigido entrega el mapa de las fallas de un cliente.</p></div></div>
-   <div class="card"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><h3>No queda rastro</h3><p>Nadie sabe quién descargó o modificó cada documento.</p></div></div>
-   <div class="card"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 12h10M4 19h16"/></svg><div><h3>Solicitudes regadas</h3><p>Correo, llamadas y mensajes: las alertas se pierden entre canales.</p></div></div>
-   <div class="card"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg><div><h3>Permisos de prueba sin firma</h3><p>Sin un registro del alcance, una prueba puede salirse de lo acordado.</p></div></div>
+  <div class="kicker">Bloque 1 · El problema y los factores</div>
+  <h2>Una contraseña sola no alcanza</h2>
+  <p class="lead">Si alguien la roba o la adivina, entra. Por eso pedimos una segunda cosa que solo tú tienes.</p>
+  <div class="fac">
+   <div class="facard">
+    <svg width="74" height="74" viewBox="0 0 24 24" fill="none" stroke="#26465E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M21 12v2"/></svg>
+    <div class="t">Algo que sabes</div><div class="s">Tu usuario y tu contraseña</div><span class="pill az">Primer factor</span>
+   </div>
+   <div class="plus">+</div>
+   <div class="facard">
+    <svg width="74" height="74" viewBox="0 0 24 24" fill="none" stroke="#1F5C45" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/><path d="M9.5 8.5h5M9.5 11.5h5" stroke-dasharray="1.2 1.6"/></svg>
+    <div class="t">Algo que tienes</div><div class="s">Tu celular con la app autenticadora</div><span class="pill">Segundo factor · código de 6 dígitos</span>
+   </div>
   </div>
+  <div class="punch">Con la contraseña robada, <em>todavía falta tu celular</em>.</div>
   <div class="foot"><span>SIM Aliado Seguro</span><span>2</span></div>
  </div>
- <aside class="notes"><b>45 s.</b> Es una empresa que vende seguridad, así que cuida información muy delicada. El análisis de riesgos de la etapa 1 encontró cuatro problemas. Los tres que más pesan: se filtra por correo, no hay trazabilidad y los permisos de pruebas son informales. Esto es lo que resuelve el portal.</aside>
+ <aside class="notes"><b>35 s.</b> El problema: una contraseña sola se roba, se adivina o se reutiliza. La autenticación de dos factores pide además algo de otra categoría. Elegimos las dos clásicas: <b>algo que sabes</b>, la contraseña, y <b>algo que tienes</b>, el celular con una app autenticadora que muestra un código de 6 dígitos que cambia cada 30 segundos. Así, con la contraseña robada todavía no entran.</aside>
 </section>
 
-<!-- 3 SOLUCION: MODULOS -->
-<section class="slide" data-time="0:40">
+<section class="slide" data-anim="login" data-time="0:50">
  <div class="in">
-  <div class="kicker">La solución</div>
-  <h2>Un solo portal, seis módulos</h2>
-  <p class="lead">Cada persona entra con su cuenta y solo ve lo que le toca.</p>
-  <div class="grid mods">
-   <div class="card mod"><span class="tab">01</span><h3>Identidad y acceso</h3><p>Usuario, contraseña y código del celular. Cinco roles distintos.</p></div>
-   <div class="card mod"><span class="tab">02</span><h3>Entregables</h3><p>Informes con versiones, huella de integridad y acuse de recibo.</p></div>
-   <div class="card mod"><span class="tab">03</span><h3>Tickets y alertas</h3><p>Solicitudes del cliente y alertas que llegan del monitoreo.</p></div>
-   <div class="card mod"><span class="tab">04</span><h3>Cadena de custodia</h3><p>Cada evidencia con su huella y la lista de quién la tuvo.</p></div>
-   <div class="card mod"><span class="tab">05</span><h3>Autorizaciones</h3><p>El cliente acepta el alcance de una prueba con su contraseña.</p></div>
-   <div class="card mod"><span class="tab">06</span><h3>Capacitación</h3><p>Cursos de Linux, redes y seguridad, con inscripción.</p></div>
+  <div class="kicker">Bloque 1 · Cómo viaja la petición, del login al panel</div>
+  <h2>Entrar en dos pasos</h2>
+  <div class="stagebox" id="L-box">
+   <div class="actor" id="L-person"><svg width="90" height="90" viewBox="0 0 24 24" fill="none" stroke="#1E1B16" stroke-width="1.3" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 5-7 8-7s7 2 8 7"/></svg>Tú</div>
+   <div id="L-portal"><div class="t">Portal</div><div style="margin-top:8px;font-size:14px;color:var(--tinta2)">Estado de tu sesión</div><div style="margin-top:6px"><span class="chip anon" id="L-chip">Sin sesión</span></div>
+    <div id="L-door"><span>/panel</span><div class="leaf"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div></div>
+   </div>
+   <div id="L-panel"><svg width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><br>Panel principal</div>
+   <div class="pkt" id="L-pkt"></div><div class="pkt red" id="L-atk"></div>
+   <div class="cap"><span class="dots" id="L-dots"><i></i><i></i><i></i><i></i><i></i></span><span id="L-cap">Empiezas sin sesión.</span></div>
   </div>
-  <div class="foot"><span>SIM Aliado Seguro</span><span>3</span></div>
+  <div class="foot"><span>app.py · estados: pendiente de verificación → autenticada</span><span>6</span></div>
  </div>
- <aside class="notes"><b>40 s.</b> Estos son los seis módulos de la propuesta de la etapa 1. Todos están hechos y probados. Lo que pedía el proyecto es el primero: el inicio de sesión con dos factores; los demás son lo que lo vuelve un portal real.</aside>
+ <aside class="notes"><b>50 s.</b> Este es el diagrama del flujo, en movimiento. Sigan el recuadro del portal: mandas usuario y contraseña y, si están bien, <b>no entras todavía</b>: la sesión queda en “pendiente”. Si alguien escribe /panel a mano, rebota. Solo cuando llega el código de 6 dígitos y es válido, la sesión pasa a “autenticada” y se abre la puerta.</aside>
 </section>
 
-<!-- 4 ARQUITECTURA -->
-<section class="slide" data-time="1:00">
+<section class="slide" data-anim="totp" data-time="0:35">
  <div class="in">
-  <div class="kicker">Arquitectura</div>
+  <div class="kicker">Bloque 1 · De dónde sale el segundo factor</div>
+  <h2>De dónde sale el código de 6 dígitos</h2>
+  <div class="stagebox">
+   <div class="pipe">
+    <div class="blk" id="T1"><b>Clave secreta</b>se comparte una vez con el QR</div><div class="arrow">+</div>
+    <div class="blk" id="T2"><b>La hora</b>dividida entre 30 s</div><div class="arrow">›</div>
+    <div class="blk" id="T3"><b>HMAC-SHA1</b>mezcla las dos cosas</div><div class="arrow">›</div>
+    <div class="blk" id="T4"><b>4 bytes</b>se toman de la mezcla</div><div class="arrow">›</div>
+    <div class="blk" id="T5"><b>6 dígitos</b>el código</div>
+   </div>
+   <div class="devs">
+    <div class="dev"><small>Tu app (en el celular)</small><div class="digits dim" id="T-a">––– –––</div></div>
+    <div class="eq" id="T-eq">=</div>
+    <div class="dev"><small>El servidor</small><div class="digits dim" id="T-b">––– –––</div></div>
+   </div>
+   <div class="ringwrap"><svg class="ring" width="34" height="34" viewBox="0 0 36 36"><circle class="bg" cx="18" cy="18" r="15" fill="none" stroke-width="4"/><circle class="fg" id="T-ring" cx="18" cy="18" r="15" fill="none" stroke-width="4" stroke-dasharray="94.25" stroke-dashoffset="0"/></svg><span style="position:relative;top:-2px">Aquí dura unos segundos para que se vea; en la vida real son 30.</span></div>
+   <div class="cap" style="top:auto"><span class="dots" id="T-dots"><i></i><i></i><i></i><i></i><i></i></span><span id="T-cap">Los dos lados tienen la misma clave.</span></div>
+  </div>
+  <div class="foot"><span>totp.py · estándar RFC 6238 · ejemplo con números inventados</span><span>8</span></div>
+ </div>
+ <aside class="notes"><b>35 s.</b> El celular y el servidor <b>no se hablan</b>. Comparten una clave que se escaneó una sola vez con el QR, y los dos leen la hora. Con eso hacen la misma cuenta y llegan al mismo número de 6 dígitos. A los 30 segundos cambia y el anterior ya no sirve.</aside>
+</section>
+
+<section class="slide" data-time="0:55">
+ <div class="in">
+  <div class="kicker">Bloque 2 · Arquitectura y tecnologías</div>
   <h2>Un monolito modular en tres capas</h2>
   <div class="arch">
    <svg viewBox="0 0 1136 400" font-family="Segoe UI,system-ui,sans-serif" aria-label="Diagrama de arquitectura">
@@ -297,15 +359,204 @@ code,.mono{font-family:var(--mono)}
    </svg>
   </div>
   <div class="tags"><span class="pill">Monolito modular</span><span class="pill az">Cliente–servidor, 3 capas</span><span class="pill">Página armada en el servidor</span><span class="pill am">Se despliega en contenedores</span></div>
+  <div class="tags" style="margin-top:8px"><span class="pill az">Python 3.13</span><span class="pill az">Flask 3.1</span><span class="pill az">Jinja2</span><span class="pill az">SQLite</span><span class="pill az">cryptography · Fernet</span><span class="pill az">scrypt</span><span class="pill az">TOTP RFC 6238 (propio)</span><span class="pill az">Caddy · Docker</span><span class="pill az">unittest</span></div>
   <div class="foot"><span>Un solo programa dividido en módulos: lo más simple de mantener para un equipo de dos.</span><span>4</span></div>
  </div>
- <aside class="notes"><b>1 min.</b> El tipo de arquitectura es un <b>monolito modular</b>: un solo programa, dividido en módulos, que se despliega junto. Por dentro tiene <b>tres capas</b>: presentación, lógica y datos. Es <b>cliente–servidor</b> y la página se arma en el servidor, no en el navegador. Delante va Caddy, que pone el HTTPS. Detrás, una base SQLite y una carpeta de archivos cifrados. El monitoreo de SIM manda alertas por una API con token. Elegimos monolito porque somos dos personas y es lo más fácil de entender, probar y desplegar; si crece, los módulos ya están separados.</aside>
+ <aside class="notes"><b>55 s.</b> El tipo de arquitectura es un <b>monolito modular</b>: un solo programa, dividido en módulos, con <b>tres capas</b>: pantallas, lógica y datos. Es cliente–servidor y la página se arma en el servidor. Delante va Caddy con el HTTPS; detrás, una base SQLite y archivos cifrados. Abajo, las herramientas: lo importante es que el TOTP lo programamos nosotros siguiendo el estándar, y que las contraseñas usan scrypt.</aside>
 </section>
 
-<!-- 5 HERRAMIENTAS -->
-<section class="slide" data-time="0:45">
+<section class="slide" data-time="1:05">
  <div class="in">
-  <div class="kicker">Herramientas</div>
+  <div class="kicker">Bloque 2 · Cómo está organizado y el estado intermedio</div>
+  <h2>El estado de la sesión, entre el paso 1 y el paso 2</h2>
+  <div class="two">
+   <div>
+    <div class="tree">
+     <div><span>proyecto-2fa/</span><span></span></div>
+     <div><span>├─ app.py</span><span class="d">login, 2FA y estado</span><span class="m">AUTH · RUTAS</span></div>
+     <div><span>├─ totp.py</span><span class="d">genera y valida el código</span><span class="m">AUTH</span></div>
+     <div><span>├─ portal.py</span><span class="d">módulos del portal</span><span class="m r">RUTAS</span></div>
+     <div><span>├─ templates/</span><span class="d">las pantallas</span><span class="m v">VISTAS</span></div>
+     <div><span>├─ static/</span><span class="d">estilos y JavaScript</span><span class="m v">VISTAS</span></div>
+     <div><span>├─ tests/</span><span class="d">65 pruebas</span><span></span></div>
+     <div><span>└─ docs/</span><span class="d">diagramas y reporte</span><span></span></div>
+    </div>
+   </div>
+   <div>
+    <svg viewBox="0 0 600 260" font-family="Segoe UI,system-ui,sans-serif" aria-label="Estados de la sesión" style="width:100%;height:auto">
+     <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#5B554A"/></marker><marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#1F5C45"/></marker></defs>
+     <rect x="0" y="80" width="130" height="76" rx="10" fill="#EDE6D6" stroke="#1E1B16" stroke-width="2"/>
+     <text x="65" y="115" text-anchor="middle" font-weight="700" font-size="18" font-family="Georgia,serif">Sin sesión</text><text x="65" y="138" text-anchor="middle" font-size="13" fill="#5B554A">anónima</text>
+     <rect class="pulseb" x="235" y="72" width="150" height="92" rx="10" fill="#F6E2B8" stroke="#8A5200" stroke-width="3"/>
+     <text x="310" y="108" text-anchor="middle" font-weight="700" font-size="17" font-family="Consolas,monospace">pending_2fa</text><text x="310" y="132" text-anchor="middle" font-size="14" fill="#8A5200" font-weight="700">estado intermedio</text><text x="310" y="152" text-anchor="middle" font-size="12" fill="#5B554A">no entra al panel</text>
+     <rect x="470" y="80" width="130" height="76" rx="10" fill="#DCEBDD" stroke="#1F5C45" stroke-width="2"/>
+     <text x="535" y="115" text-anchor="middle" font-weight="700" font-size="16" font-family="Consolas,monospace">authenticated</text><text x="535" y="138" text-anchor="middle" font-size="13" fill="#1F5C45">dentro del panel</text>
+     <path d="M132 118H233" stroke="#1F5C45" stroke-width="2.5" fill="none" marker-end="url(#ag)"/>
+     <text x="182" y="98" text-anchor="middle" font-size="12" fill="#1E1B16">contraseña</text><text x="182" y="112" text-anchor="middle" font-size="12" fill="#1E1B16">correcta</text>
+     <path d="M387 118H468" stroke="#1F5C45" stroke-width="2.5" fill="none" marker-end="url(#ag)"/>
+     <text x="428" y="98" text-anchor="middle" font-size="12" fill="#1E1B16">código</text><text x="428" y="112" text-anchor="middle" font-size="12" fill="#1E1B16">correcto</text>
+     <path d="M310 166C310 236 65 236 65 158" stroke="#A8321F" stroke-width="2" fill="none" stroke-dasharray="6 5" marker-end="url(#ar)"/>
+     <text x="188" y="250" text-anchor="middle" font-size="13" fill="#A8321F" font-weight="700">caduca a los 5 minutos, o tras 5 fallos</text>
+     <rect x="470" y="14" width="130" height="34" rx="6" fill="#FFFDF8" stroke="#1E1B16" stroke-width="2"/>
+     <text x="535" y="36" text-anchor="middle" font-family="Consolas,monospace" font-size="15">/panel</text>
+     <path d="M535 50V76" stroke="#1F5C45" stroke-width="2.5" fill="none" marker-end="url(#ag)"/>
+    </svg>
+    <ul class="facts">
+     <li>El estado vive en la <b>cookie de sesión firmada</b>: no se puede inventar.</li>
+     <li>Cada cambio de paso <b>borra la sesión y crea una nueva</b>.</li>
+     <li>Cada ruta protegida <b>revisa el estado en el servidor</b>, no la dirección.</li>
+    </ul>
+   </div>
+  </div>
+  <div class="foot"><span>app.py · start_stage() y require_stage() · los nombres auth, rutas y vistas son los roles de cada archivo</span><span>0</span></div>
+ </div>
+ <aside class="notes"><b>1 min.</b> A la izquierda, cómo está el repositorio. Los tres roles de un proyecto web están así repartidos: <b>auth</b> es app.py y totp.py, <b>rutas</b> es app.py y portal.py, y <b>vistas</b> son templates y static. Lo importante está a la derecha: el estado intermedio. Cuando la contraseña es correcta la sesión pasa a “pending_2fa”, que se guarda en la cookie de sesión, firmada, y que <b>no deja entrar al panel</b>. Cada cambio de estado borra la sesión anterior y crea una nueva, para que no se pueda reutilizar. Cada ruta protegida revisa ese estado en el servidor; no basta con conocer la dirección. Y si pasan 5 minutos o 5 fallos, el estado se pierde.</aside>
+</section>
+
+<section class="slide" data-time="4:00">
+ <div class="in">
+  <div class="kicker">Bloque 3 · Demostración en vivo <span class="tag">cambia al sistema corriendo</span></div>
+  <h2>Tres escenarios, en el portal</h2>
+  <p class="lead">https://localhost · cuentas de prueba en la pantalla de entrada · la app autenticadora en el celular.</p>
+  <div class="scn">
+   <div class="sc"><div class="n">1</div><h3>Flujo exitoso</h3>
+    <ol><li>Usuario y contraseña</li><li>Código de 6 dígitos de la app</li><li>Aparece el panel</li></ol>
+    <div class="res" style="color:var(--verde)">✓ Entras</div></div>
+   <div class="sc bad"><div class="n">2</div><h3>Flujo fallido</h3>
+    <ol><li>Contraseña bien</li><li>Código incorrecto: 000000</li><li>Un código ya usado o vencido</li></ol>
+    <div class="res" style="color:var(--ladrillo)">✗ Rechazado, no entras</div></div>
+   <div class="sc bad"><div class="n">3</div><h3>Evasión</h3>
+    <ol><li>Contraseña bien, sin código</li><li>Escribir /panel en la barra</li><li>Probar también /verify sin sesión</li></ol>
+    <div class="res" style="color:var(--ladrillo)">✗ Te regresa al inicio</div></div>
+  </div>
+  <p class="lead" style="margin-top:20px;font-size:18px">Para cerrar: abrir <b>Auditoría</b> y mostrar que los tres intentos quedaron registrados.</p>
+  <div class="foot"><span>Si algo falla: tecla D para mostrar las capturas de respaldo</span><span>0</span></div>
+ </div>
+ <aside class="notes"><b>4 min. Aquí se cambia al sistema.</b><br><b>Escenario 1 (1:15):</b> entra con una cuenta de prueba, escribe el código de la app y muestra el panel.<br><b>Escenario 2 (1:15):</b> cierra sesión, entra otra vez, escribe 000000 y muestra el rechazo; luego escribe el código que ya usaste (ya usado) o espera a que cambie y usa el anterior (vencido).<br><b>Escenario 3 (1:00):</b> con la contraseña puesta pero sin código, escribe /panel en la barra de direcciones y muestra que regresa al inicio.<br><b>Cierre (0:30):</b> entra como administrador, abre Auditoría y señala los eventos de los tres intentos.<br><i>Si algo falla, pulsa D para ver las capturas de respaldo.</i></aside>
+</section>
+
+<section class="slide" data-demo-skip data-flowdemo data-time="0:50">
+ <div class="in">
+  <div class="kicker">Respaldo · escenario 1: flujo exitoso <span class="tag">solo si falla la demo</span></div>
+  <h2>Flujo exitoso: contraseña y código</h2>
+  <div class="demo">
+   <div class="shot"><div class="bar"><i></i><i></i><i></i>https://localhost/verificar</div><img alt="Pantalla de verificación en dos pasos" src="{{shot:verificar}}"></div>
+   <div class="look"><h3>Qué mirar</h3><ul><li>Ya pusiste tu contraseña, pero falta el código.</li><li>El código viene de la app del celular.</li><li>Cambia cada 30 segundos.</li><li>Si pierdes el celular, hay códigos de recuperación.</li></ul></div>
+  </div>
+  <div class="flow" data-flow>
+   <div class="row">
+    <div class="node" data-cap="Escribes <b>usuario y contraseña</b>.">Usuario y contraseña</div><div class="sep">›</div>
+    <div class="node" data-cap="El portal los revisa y deja tu sesión <b>pendiente</b>.">Sesión pendiente</div><div class="sep">›</div>
+    <div class="node" data-cap="Escribes los <b>6 dígitos</b> de tu app.">Código de 6 dígitos</div><div class="sep">›</div>
+    <div class="node" data-cap="Código válido: tu sesión pasa a <b>completa</b>.">Sesión completa</div>
+   </div><div class="flow-cap"></div>
+  </div>
+ </div>
+ <aside class="notes"><b>Respaldo.</b> Solo si la demo en vivo falla. Pantalla real del segundo paso y, abajo, lo que pasa por detrás.</aside>
+</section>
+
+<section class="slide" data-demo-skip data-flowdemo data-time="0:40">
+ <div class="in">
+  <div class="kicker">Respaldo · escenario 2: flujo fallido <span class="tag">solo si falla la demo</span></div>
+  <h2>Flujo fallido: código incorrecto o repetido</h2>
+  <div class="demo">
+   <div class="shot"><div class="bar"><i></i><i></i><i></i>https://localhost/verificar</div><img alt="Código rechazado por ya usado" src="{{shot:reuso}}"></div>
+   <div class="look"><h3>Qué mirar</h3><ul><li>El mismo código no sirve dos veces.</li><li>Un código vencido tampoco.</li><li>Con 5 fallos, la cuenta se bloquea 5 minutos.</li></ul></div>
+  </div>
+  <div class="flow" data-flow>
+   <div class="row">
+    <div class="node" data-cap="Entras con un código bueno. El servidor <b>anota el intervalo</b> usado.">Código usado</div><div class="sep">›</div>
+    <div class="node bad" data-cap="Alguien manda el <b>mismo código</b> otra vez.">Mismo código otra vez</div><div class="sep">›</div>
+    <div class="node bad" data-cap="Ese intervalo ya se gastó: <b>rechazado</b>.">Rechazado</div><div class="sep">›</div>
+    <div class="node bad" data-cap="Al quinto fallo seguido: <b>cuenta bloqueada 5 minutos</b>.">5 fallos: bloqueo</div>
+   </div><div class="flow-cap"></div>
+  </div>
+ </div>
+ <aside class="notes"><b>Respaldo.</b> Solo si la demo en vivo falla. El mismo código no sirve dos veces, un código vencido tampoco, y con 5 fallos la cuenta se bloquea 5 minutos.</aside>
+</section>
+
+<section class="slide" data-demo-skip data-flowdemo data-time="0:40">
+ <div class="in">
+  <div class="kicker">Respaldo · escenario 3: evasión <span class="tag">solo si falla la demo</span></div>
+  <h2>Evasión: saltarse el segundo paso</h2>
+  <div class="demo">
+   <div class="shot"><div class="bar"><i></i><i></i><i></i>https://localhost/panel</div><img alt="El portal regresa al inicio de sesión" src="{{shot:rebote}}"></div>
+   <div class="look"><h3>Qué mirar</h3><ul><li>Se escribió la dirección /panel a mano, sin pasar el código.</li><li>El portal no deja entrar y regresa al inicio de sesión.</li><li>El intento queda en la bitácora.</li></ul></div>
+  </div>
+  <div class="flow" data-flow>
+   <div class="row">
+    <div class="node bad" data-cap="Con la contraseña bien pero sin código, abres <b>/panel</b> directo.">Abres /panel directo</div><div class="sep">›</div>
+    <div class="node" data-cap="El servidor revisa el <b>estado de tu sesión</b>, no la dirección.">Revisa tu sesión</div><div class="sep">›</div>
+    <div class="node" data-cap="Dice <b>pendiente</b>: falta el segundo paso.">Está pendiente</div><div class="sep">›</div>
+    <div class="node bad" data-cap="Te manda al inicio de sesión y <b>lo anota</b> en la bitácora.">Rebota y se anota</div>
+   </div><div class="flow-cap"></div>
+  </div>
+ </div>
+ <aside class="notes"><b>Respaldo.</b> Solo si la demo en vivo falla. El portal no confía en la dirección sino en el estado guardado de la sesión.</aside>
+</section>
+
+<section class="slide" data-anim="tests" data-time="0:50">
+ <div class="in">
+  <div class="kicker">Bloque 4 · Pruebas realizadas</div>
+  <h2>65 pruebas automáticas, todas en verde</h2>
+  <p class="lead">Las cuatro que pedía el proyecto, y cada regla de seguridad que agregamos.</p>
+  <div class="grid tests">
+   <div class="card"><div class="num" data-count="15">0</div><p>Segundo factor y sesión: código malo, vencido, repetido, salto de paso, cookie falsa.</p><div class="bar2"><i data-w="23"></i></div></div>
+   <div class="card"><div class="num" data-count="8">0</div><p>Producción: claves cifradas, bloqueo por IP, sesión que caduca, códigos de recuperación.</p><div class="bar2"><i data-w="12"></i></div></div>
+   <div class="card"><div class="num" data-count="27">0</div><p>Módulos: clientes aislados, roles, cadena alterada, archivo alterado, firma de autorizaciones.</p><div class="bar2"><i data-w="42"></i></div></div>
+   <div class="card"><div class="num" data-count="15">0</div><p>Datos de demostración, textos y páginas de error.</p><div class="bar2"><i data-w="23"></i></div></div>
+  </div>
+  <div class="chk">
+   <span>✓ Código incorrecto</span><span>✓ Código expirado</span><span>✓ Código reutilizado</span><span>✓ Acceso directo a la URL</span>
+  </div>
+  <div class="foot"><span>tests/ · unittest · <code>python -m unittest discover -s tests</code></span><span>0</span></div>
+ </div>
+ <aside class="notes"><b>50 s.</b> Los casos que pidió el proyecto son cuatro y los cuatro tienen su prueba: código incorrecto, expirado, reutilizado y acceso directo a la URL. Además hay pruebas de ataque: cookie falsa, otro cliente, archivo alterado, bitácora editada y texto con código malicioso. En total son 65 y se corren con un solo comando. Si se rompe una regla, una prueba falla.</aside>
+</section>
+
+<section class="slide" data-time="1:10">
+ <div class="in">
+  <div class="kicker">Bloque 4 · Retos y lecciones</div>
+  <h2>Lo que nos costó, y lo que aprendimos</h2>
+  <div class="reto">
+   <div class="card"><div class="num">1</div><h3>Un código no puede servir dos veces</h3><p>Un código bueno se podía reenviar dentro de sus 30 segundos. Ahora el servidor anota el último intervalo usado.</p></div>
+   <div class="card"><div class="num">2</div><h3>Los intentos fallidos se borraban</h3><p>Con la contraseña robada se podían probar códigos sin límite. Ahora el contador solo se reinicia con un acceso completo.</p></div>
+   <div class="card"><div class="num">3</div><h3>Esconder la URL no protege</h3><p>Lo que protege el panel es el estado de la sesión, revisado en el servidor en cada ruta.</p></div>
+  </div>
+  <div class="lessons"><b>Lecciones:</b> validar siempre en el servidor · probar atacando, no solo usando · revisar lo que escribimos (nuestra documentación decía PBKDF2 y el sistema usa scrypt).</div>
+  <div class="foot"><span>SIM Aliado Seguro</span><span>0</span></div>
+ </div>
+ <aside class="notes"><b>1 min 10 s.</b> Tres retos reales. Uno: el código se podía reutilizar dentro de su ventana de 30 segundos; lo resolvimos guardando el último intervalo usado. Dos: encontramos en las pruebas que el contador de fallos se reiniciaba al volver a poner la contraseña, lo que permitía probar códigos sin límite; ahora solo se reinicia con un acceso completo. Tres: bloquear la URL no sirve, hay que revisar el estado de la sesión en el servidor. Como lección general: la seguridad se valida en el servidor, se prueba atacando, y hay que revisar lo que uno escribe. Si preguntan: detrás de un proxy también tuvimos que arreglar que todas las visitas parecían venir de la misma dirección IP.</aside>
+</section>
+
+<section class="slide" data-time="0:00">
+ <div class="in" style="display:grid;place-items:center;text-align:center">
+  <div><div class="kicker" style="justify-content:center">Fin de la exposición</div><div class="big">Anexo</div><p class="lead" style="margin:14px auto 0">Lo que sigue es solo para preguntas.</p></div>
+ </div>
+ <aside class="notes"><b>Fin.</b> Abrimos a preguntas. Lo que sigue es material de apoyo.</aside>
+</section>
+
+<section class="slide" data-time="0:00">
+ <div class="in">
+  <div class="kicker">Anexo · Los seis módulos del portal</div>
+  <h2>Un solo portal, seis módulos</h2>
+  <p class="lead">Cada persona entra con su cuenta y solo ve lo que le toca.</p>
+  <div class="grid mods">
+   <div class="card mod"><span class="tab">01</span><h3>Identidad y acceso</h3><p>Usuario, contraseña y código del celular. Cinco roles distintos.</p></div>
+   <div class="card mod"><span class="tab">02</span><h3>Entregables</h3><p>Informes con versiones, huella de integridad y acuse de recibo.</p></div>
+   <div class="card mod"><span class="tab">03</span><h3>Tickets y alertas</h3><p>Solicitudes del cliente y alertas que llegan del monitoreo.</p></div>
+   <div class="card mod"><span class="tab">04</span><h3>Cadena de custodia</h3><p>Cada evidencia con su huella y la lista de quién la tuvo.</p></div>
+   <div class="card mod"><span class="tab">05</span><h3>Autorizaciones</h3><p>El cliente acepta el alcance de una prueba con su contraseña.</p></div>
+   <div class="card mod"><span class="tab">06</span><h3>Capacitación</h3><p>Cursos de Linux, redes y seguridad, con inscripción.</p></div>
+  </div>
+  <div class="foot"><span>SIM Aliado Seguro</span><span>3</span></div>
+ </div>
+ <aside class="notes"><b>Anexo.</b> Solo si preguntan.</aside>
+</section>
+
+<section class="slide" data-time="0:00">
+ <div class="in">
+  <div class="kicker">Anexo · Todas las herramientas</div>
   <h2>Con qué está hecho</h2>
   <div class="grid tools">
    <div class="card tool"><div class="capa c-srv">Servidor</div><div class="n">Python 3.13</div><p>El lenguaje de todo el sistema.</p></div>
@@ -321,123 +572,30 @@ code,.mono{font-family:var(--mono)}
    <div class="card tool"><div class="capa c-dep">Despliegue</div><div class="n">Docker Compose</div><p>Levanta todo con un comando.</p></div>
    <div class="card tool"><div class="capa c-dep">Despliegue</div><div class="n">Caddy 2</div><p>Pone el candado HTTPS y el certificado.</p></div>
   </div>
-  <div class="foot"><span>Pruebas: unittest (50) · Control de versiones: Git · Autenticador: Google Authenticator o Authy</span><span>5</span></div>
+  <div class="foot"><span>Pruebas: unittest (65) · Control de versiones: Git · Autenticador: Google Authenticator o Authy</span><span>5</span></div>
  </div>
- <aside class="notes"><b>45 s.</b> Agrupadas por lo que hacen. Lo importante: el segundo factor, el TOTP, lo programamos nosotros siguiendo el estándar y lo probamos con el vector oficial; no usamos una librería que haga todo por detrás. Las contraseñas van con scrypt, los archivos cifrados con Fernet y la huella de integridad es SHA-256. Todo se levanta con Docker Compose.</aside>
+ <aside class="notes"><b>Anexo.</b> Solo si preguntan.</aside>
 </section>
 
-<!-- 6 ANIMACION: LOGIN -->
-<section class="slide" data-anim="login" data-time="1:00">
+<section class="slide" data-time="0:00">
  <div class="in">
-  <div class="kicker">Cómo funciona · animación 1</div>
-  <h2>Entrar en dos pasos</h2>
-  <div class="stagebox" id="L-box">
-   <div class="actor" id="L-person"><svg width="90" height="90" viewBox="0 0 24 24" fill="none" stroke="#1E1B16" stroke-width="1.3" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 5-7 8-7s7 2 8 7"/></svg>Tú</div>
-   <div id="L-portal"><div class="t">Portal</div><div style="margin-top:8px;font-size:14px;color:var(--tinta2)">Estado de tu sesión</div><div style="margin-top:6px"><span class="chip anon" id="L-chip">Sin sesión</span></div>
-    <div id="L-door"><span>/panel</span><div class="leaf"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div></div>
-   </div>
-   <div id="L-panel"><svg width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><br>Panel principal</div>
-   <div class="pkt" id="L-pkt"></div><div class="pkt red" id="L-atk"></div>
-   <div class="cap"><span class="dots" id="L-dots"><i></i><i></i><i></i><i></i><i></i></span><span id="L-cap">Empiezas sin sesión.</span></div>
+  <div class="kicker">Anexo · El problema de SIM</div>
+  <h2>Hoy la información más delicada viaja por correo</h2>
+  <p class="lead">SIM guarda informes de vulnerabilidades, pruebas de intrusión y evidencia digital de sus clientes. No tiene un lugar único para entregarlos.</p>
+  <div class="grid prob">
+   <div class="card"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><div><h3>Informes que llegan a la persona equivocada</h3><p>Un correo mal dirigido entrega el mapa de las fallas de un cliente.</p></div></div>
+   <div class="card"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><h3>No queda rastro</h3><p>Nadie sabe quién descargó o modificó cada documento.</p></div></div>
+   <div class="card"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 12h10M4 19h16"/></svg><div><h3>Solicitudes regadas</h3><p>Correo, llamadas y mensajes: las alertas se pierden entre canales.</p></div></div>
+   <div class="card"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg><div><h3>Permisos de prueba sin firma</h3><p>Sin un registro del alcance, una prueba puede salirse de lo acordado.</p></div></div>
   </div>
-  <div class="foot"><span>app.py · estados: pendiente de verificación → autenticada</span><span>6</span></div>
+  <div class="foot"><span>SIM Aliado Seguro</span><span>2</span></div>
  </div>
- <aside class="notes"><b>1 min.</b> Miren el recuadro del portal: ahí está el estado de la sesión. Mandas usuario y contraseña; si están bien, <b>no entras todavía</b>: tu sesión queda en “pendiente”. Si alguien intenta abrir /panel directo, rebota. Solo cuando llega el código de 6 dígitos y es válido, la sesión pasa a “autenticada” y se abre la puerta. Y siempre se crea una sesión nueva al cambiar de estado, para que nadie pueda reusar una anterior.</aside>
+ <aside class="notes"><b>Anexo.</b> Solo si preguntan.</aside>
 </section>
 
-<!-- 7 PRUEBA: LOGIN Y 2FA -->
-<section class="slide" data-demo-skip data-flowdemo data-time="0:50">
+<section class="slide" data-anim="chain" data-time="0:00">
  <div class="in">
-  <div class="kicker">Prueba 1 <span class="tag">si haces la demo en vivo, salta esta</span></div>
-  <h2>El segundo paso en pantalla</h2>
-  <div class="demo">
-   <div class="shot"><div class="bar"><i></i><i></i><i></i>https://localhost/verificar</div><img alt="Pantalla de verificación en dos pasos" src="{{shot:verificar}}"></div>
-   <div class="look"><h3>Qué mirar</h3><ul><li>Ya pusiste tu contraseña, pero falta el código.</li><li>El código viene de la app del celular.</li><li>Cambia cada 30 segundos.</li><li>Si pierdes el celular, hay códigos de recuperación.</li></ul></div>
-  </div>
-  <div class="flow" data-flow>
-   <div class="row">
-    <div class="node" data-cap="Escribes <b>usuario y contraseña</b>.">Usuario y contraseña</div><div class="sep">›</div>
-    <div class="node" data-cap="El portal los revisa y deja tu sesión <b>pendiente</b>.">Sesión pendiente</div><div class="sep">›</div>
-    <div class="node" data-cap="Escribes los <b>6 dígitos</b> de tu app.">Código de 6 dígitos</div><div class="sep">›</div>
-    <div class="node" data-cap="Código válido: tu sesión pasa a <b>completa</b>.">Sesión completa</div>
-   </div><div class="flow-cap"></div>
-  </div>
- </div>
- <aside class="notes"><b>50 s.</b> Esta es la pantalla real. Abajo, lo que pasa por detrás en cuatro pasos. (Si haces la demo en vivo, salta esta diapositiva con la tecla D.)</aside>
-</section>
-
-<!-- 8 ANIMACION: TOTP -->
-<section class="slide" data-anim="totp" data-time="0:50">
- <div class="in">
-  <div class="kicker">Cómo funciona · animación 2</div>
-  <h2>De dónde sale el código de 6 dígitos</h2>
-  <div class="stagebox">
-   <div class="pipe">
-    <div class="blk" id="T1"><b>Clave secreta</b>se comparte una vez con el QR</div><div class="arrow">+</div>
-    <div class="blk" id="T2"><b>La hora</b>dividida entre 30 s</div><div class="arrow">›</div>
-    <div class="blk" id="T3"><b>HMAC-SHA1</b>mezcla las dos cosas</div><div class="arrow">›</div>
-    <div class="blk" id="T4"><b>4 bytes</b>se toman de la mezcla</div><div class="arrow">›</div>
-    <div class="blk" id="T5"><b>6 dígitos</b>el código</div>
-   </div>
-   <div class="devs">
-    <div class="dev"><small>Tu app (en el celular)</small><div class="digits dim" id="T-a">––– –––</div></div>
-    <div class="eq" id="T-eq">=</div>
-    <div class="dev"><small>El servidor</small><div class="digits dim" id="T-b">––– –––</div></div>
-   </div>
-   <div class="ringwrap"><svg class="ring" width="34" height="34" viewBox="0 0 36 36"><circle class="bg" cx="18" cy="18" r="15" fill="none" stroke-width="4"/><circle class="fg" id="T-ring" cx="18" cy="18" r="15" fill="none" stroke-width="4" stroke-dasharray="94.25" stroke-dashoffset="0"/></svg><span style="position:relative;top:-2px">Aquí dura unos segundos para que se vea; en la vida real son 30.</span></div>
-   <div class="cap" style="top:auto"><span class="dots" id="T-dots"><i></i><i></i><i></i><i></i><i></i></span><span id="T-cap">Los dos lados tienen la misma clave.</span></div>
-  </div>
-  <div class="foot"><span>totp.py · estándar RFC 6238 · ejemplo con números inventados</span><span>8</span></div>
- </div>
- <aside class="notes"><b>50 s.</b> El truco: el celular y el servidor <b>no se hablan</b>. Los dos tienen la misma clave secreta, porque el QR se escanea una sola vez, y los dos leen la hora. Con esas dos cosas hacen la misma cuenta y llegan al mismo número. Cuando pasan 30 segundos cambia la hora dividida y sale otro número; el anterior ya no sirve. Además el servidor se acuerda del último código usado, para que no se pueda repetir.</aside>
-</section>
-
-<!-- 9 PRUEBA: REBOTE -->
-<section class="slide" data-demo-skip data-flowdemo data-time="0:40">
- <div class="in">
-  <div class="kicker">Prueba 2 <span class="tag">si haces la demo en vivo, salta esta</span></div>
-  <h2>Intentar saltarse el segundo paso</h2>
-  <div class="demo">
-   <div class="shot"><div class="bar"><i></i><i></i><i></i>https://localhost/panel</div><img alt="El portal regresa al inicio de sesión" src="{{shot:rebote}}"></div>
-   <div class="look"><h3>Qué mirar</h3><ul><li>Se escribió la dirección /panel a mano, sin pasar el código.</li><li>El portal no deja entrar y regresa al inicio de sesión.</li><li>El intento queda en la bitácora.</li></ul></div>
-  </div>
-  <div class="flow" data-flow>
-   <div class="row">
-    <div class="node bad" data-cap="Con la contraseña bien pero sin código, abres <b>/panel</b> directo.">Abres /panel directo</div><div class="sep">›</div>
-    <div class="node" data-cap="El servidor revisa el <b>estado de tu sesión</b>, no la dirección.">Revisa tu sesión</div><div class="sep">›</div>
-    <div class="node" data-cap="Dice <b>pendiente</b>: falta el segundo paso.">Está pendiente</div><div class="sep">›</div>
-    <div class="node bad" data-cap="Te manda al inicio de sesión y <b>lo anota</b> en la bitácora.">Rebota y se anota</div>
-   </div><div class="flow-cap"></div>
-  </div>
- </div>
- <aside class="notes"><b>40 s.</b> La prueba que pedía el proyecto: saltarse el paso 2 por la dirección. El portal no confía en la dirección sino en el estado guardado de la sesión.</aside>
-</section>
-
-<!-- 10 PRUEBA: REUSO Y BLOQUEO -->
-<section class="slide" data-demo-skip data-flowdemo data-time="0:40">
- <div class="in">
-  <div class="kicker">Prueba 3 <span class="tag">si haces la demo en vivo, salta esta</span></div>
-  <h2>Código repetido y bloqueo</h2>
-  <div class="demo">
-   <div class="shot"><div class="bar"><i></i><i></i><i></i>https://localhost/verificar</div><img alt="Código rechazado por ya usado" src="{{shot:reuso}}"></div>
-   <div class="look"><h3>Qué mirar</h3><ul><li>El mismo código no sirve dos veces.</li><li>Un código vencido tampoco.</li><li>Con 5 fallos, la cuenta se bloquea 5 minutos.</li></ul></div>
-  </div>
-  <div class="flow" data-flow>
-   <div class="row">
-    <div class="node" data-cap="Entras con un código bueno. El servidor <b>anota el intervalo</b> usado.">Código usado</div><div class="sep">›</div>
-    <div class="node bad" data-cap="Alguien manda el <b>mismo código</b> otra vez.">Mismo código otra vez</div><div class="sep">›</div>
-    <div class="node bad" data-cap="Ese intervalo ya se gastó: <b>rechazado</b>.">Rechazado</div><div class="sep">›</div>
-    <div class="node bad" data-cap="Al quinto fallo seguido: <b>cuenta bloqueada 5 minutos</b>.">5 fallos: bloqueo</div>
-   </div><div class="flow-cap"></div>
-  </div>
- </div>
- <aside class="notes"><b>40 s.</b> Reuso y fuerza bruta. El servidor guarda el último intervalo de tiempo aceptado; cualquier código de ese intervalo o de uno anterior se rechaza. Y hay un límite de intentos por cuenta y por dirección IP.</aside>
-</section>
-
-<!-- 11 ANIMACION: CADENA -->
-<section class="slide" data-anim="chain" data-time="0:50">
- <div class="in">
-  <div class="kicker">Cómo funciona · animación 3</div>
+  <div class="kicker">Anexo · Cadena de custodia</div>
   <h2>La cadena de custodia</h2>
   <div class="stagebox">
    <div class="chain" id="C-chain">
@@ -452,13 +610,12 @@ code,.mono{font-family:var(--mono)}
   </div>
   <div class="foot"><span>portal.py · huella = SHA-256 de (evidencia, hora, quién, acción, nota, huella anterior)</span><span>11</span></div>
  </div>
- <aside class="notes"><b>50 s.</b> Cada registro de la custodia guarda su propia huella y la del registro anterior, como los eslabones de una cadena. Si alguien edita uno, su huella cambia, y ya no coincide con la que guardó el siguiente. Por eso se nota de inmediato: el portal recalcula toda la cadena cada vez que abres la evidencia y avisa si algo no cuadra. Esto protege el riesgo de “alteración de evidencia” del análisis de riesgos.</aside>
+ <aside class="notes"><b>Anexo.</b> Solo si preguntan.</aside>
 </section>
 
-<!-- 12 PRUEBA: ENTREGABLES -->
-<section class="slide" data-demo-skip data-flowdemo data-time="0:40">
+<section class="slide" data-time="0:00">
  <div class="in">
-  <div class="kicker">Prueba 4 <span class="tag">si haces la demo en vivo, salta esta</span></div>
+  <div class="kicker">Anexo · Entregables</div>
   <h2>Un informe, de la subida a la descarga</h2>
   <div class="demo">
    <div class="shot"><div class="bar"><i></i><i></i><i></i>https://localhost/entregables</div><img alt="Entregable con acuse de recibo" src="{{shot:acuse}}"></div>
@@ -474,13 +631,12 @@ code,.mono{font-family:var(--mono)}
    </div><div class="flow-cap"></div>
   </div>
  </div>
- <aside class="notes"><b>40 s.</b> El ciclo de un informe. Lo guardado en disco está cifrado, y al descargarlo se vuelve a calcular la huella: si no coincide, no se entrega.</aside>
+ <aside class="notes"><b>Anexo.</b> Solo si preguntan.</aside>
 </section>
 
-<!-- 13 PRUEBA: AISLAMIENTO -->
-<section class="slide" data-demo-skip data-flowdemo data-time="0:30">
+<section class="slide" data-time="0:00">
  <div class="in">
-  <div class="kicker">Prueba 5 <span class="tag">si haces la demo en vivo, salta esta</span></div>
+  <div class="kicker">Anexo · Aislamiento entre clientes</div>
   <h2>Un cliente no ve lo de otro</h2>
   <div class="demo">
    <div class="shot"><div class="bar"><i></i><i></i><i></i>https://localhost/entregables/1</div><img alt="Error 404 al abrir el informe de otro cliente" src="{{shot:404}}"></div>
@@ -495,24 +651,7 @@ code,.mono{font-family:var(--mono)}
    </div><div class="flow-cap"></div>
   </div>
  </div>
- <aside class="notes"><b>30 s.</b> Cada consulta lleva el cliente de quien pregunta. Lo ajeno responde 404, igual que lo que no existe, para no dar pistas.</aside>
-</section>
-
-<!-- 14 PRUEBAS AUTOMATICAS -->
-<section class="slide" data-anim="tests" data-time="0:40">
- <div class="in">
-  <div class="kicker">Calidad</div>
-  <h2>50 pruebas automáticas, todas en verde</h2>
-  <p class="lead">Cada regla de seguridad tiene una prueba que la rompe a propósito.</p>
-  <div class="grid tests">
-   <div class="card"><div class="num" data-count="15">0</div><p>Segundo factor y sesión: código malo, vencido, repetido, salto de paso, cookie falsa.</p><div class="bar2"><i data-w="30"></i></div></div>
-   <div class="card"><div class="num" data-count="8">0</div><p>Producción: claves cifradas, bloqueo por IP, sesión que caduca, códigos de recuperación.</p><div class="bar2"><i data-w="16"></i></div></div>
-   <div class="card"><div class="num" data-count="27">0</div><p>Módulos: clientes aislados, roles, cadena alterada, archivo alterado, firma de autorizaciones.</p><div class="bar2"><i data-w="54"></i></div></div>
-   <div class="card"><div class="num" data-count="50">0</div><p>En total. Se corren con un solo comando: <code>python -m unittest</code>.</p><div class="bar2"><i data-w="100"></i></div></div>
-  </div>
-  <div class="foot"><span>tests/ · unittest · se corren antes de cada entrega</span><span>14</span></div>
- </div>
- <aside class="notes"><b>40 s.</b> Las pruebas del proyecto pedían cuatro casos; nosotros tenemos 50. Incluyen intentos de ataque: cookie falsa, código repetido, otro cliente, archivo alterado, texto con código malicioso. Si se rompe una regla, una prueba falla.</aside>
+ <aside class="notes"><b>Anexo.</b> Solo si preguntan.</aside>
 </section>
 
 </div></div>
@@ -523,14 +662,14 @@ code,.mono{font-family:var(--mono)}
  <span id="ct">1 / 1</span><div id="bar"><i></i></div>
  <span id="tm"></span>
  <button id="bn" title="Notas del orador (N)">Notas</button>
- <button id="bd" title="Modo demo en vivo: salta las capturas (D)">Demo en vivo: no</button>
+ <button id="bd" title="Mostrar u ocultar las capturas de respaldo (D)">Respaldos: ocultos</button>
  <button id="bf" title="Pantalla completa (F)">Pantalla completa</button>
 </div>
 
 <script>
 (function(){
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
-const deck=$('#deck'), slides=$$('.slide'); let i=0, demo=false, timers=[];
+const deck=$('#deck'), slides=$$('.slide'); let i=0, demo=true, timers=[];
 const later=(fn,ms)=>{const t=setTimeout(fn,ms);timers.push(t);return t};
 const clear=()=>{timers.forEach(clearTimeout);timers=[]};
 function fit(){const s=Math.min(innerWidth/1280,(innerHeight-34)/720);deck.style.transform='scale('+s+')'}
@@ -539,9 +678,11 @@ addEventListener('resize',fit);fit();
 function go(n,dir){
   n=Math.max(0,Math.min(slides.length-1,n));
   if(demo&&slides[n].hasAttribute('data-demo-skip')){let k=n;const d=dir||1;while(k>=0&&k<slides.length&&slides[k].hasAttribute('data-demo-skip'))k+=d;if(k>=0&&k<slides.length)n=k;}
-  i=n; slides.forEach((s,k)=>s.classList.toggle('active',k===i));
+  i=n; slides.forEach((x,k)=>x.classList.toggle('active',k===i));
   const s=slides[i]; clear(); s.classList.remove('play'); void s.offsetWidth; s.classList.add('play');
-  $('#ct').textContent=(i+1)+' / '+slides.length; $('#bar i').style.width=((i+1)/slides.length*100)+'%';
+  const vis=slides.filter(x=>!(demo&&x.hasAttribute('data-demo-skip'))); const pos=Math.max(0,vis.indexOf(s))+1;
+  $('#ct').textContent=pos+' / '+vis.length; $('#bar i').style.width=(pos/vis.length*100)+'%';
+  const ft=$('.foot span:last-child',s); if(ft)ft.textContent=String(pos);
   $('#tm').textContent='tiempo sugerido: '+(s.dataset.time||'');
   const nt=$('.notes',s); $('#nt').innerHTML=nt?nt.innerHTML:'';
   history.replaceState(null,'','#'+(i+1));
@@ -551,7 +692,7 @@ function go(n,dir){
 const next=()=>go(i+1,1), prev=()=>go(i-1,-1);
 $('#next').onclick=next;$('#prev').onclick=prev;
 $('#bn').onclick=()=>$('#nt').classList.toggle('on');
-$('#bd').onclick=()=>{demo=!demo;$('#bd').textContent='Demo en vivo: '+(demo?'sí':'no')};
+$('#bd').onclick=()=>{demo=!demo;$('#bd').textContent='Respaldos: '+(demo?'ocultos':'visibles');go(i,1)};
 $('#bf').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()};
 addEventListener('keydown',e=>{
   if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next()}
