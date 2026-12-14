@@ -1,6 +1,20 @@
-{% extends "base.html" %}{% block cls %}wide{% endblock %}{% block body %}
-<h1>Tickets</h1><p><a class="btn" href="{{url_for('ticket_new')}}">Nuevo ticket</a></p>
-<table><tr><th>ID</th><th>Tipo</th><th>Severidad</th><th>Título</th><th>Estado</th><th>Cliente</th><th>Fecha</th></tr>
-{% for r in rows %}<tr><td>{{r.id}}</td><td><span class="badge {{r.kind}}">{{r.kind}}</span></td><td><span class="badge {{r.severity}}">{{r.severity}}</span></td><td><a href="{{url_for('ticket_view',tid=r.id)}}">{{r.title}}</a></td><td><span class="badge {{r.status}}">{{r.status}}</span></td><td>{{r.client}}</td><td>{{r.ts|dt}}</td></tr>
-{% else %}<tr><td colspan="7">Sin tickets.</td></tr>{% endfor %}</table>
+{% extends "base.html" %}
+{% from "_macros.html" import ic, empty, kind %}
+{% block heading %}Tickets{% endblock %}
+{% block lead %}Solicitudes y alertas entre tu equipo y SIM. Abre uno cuando necesites algo.{% endblock %}
+{% block action %}<a class="btn" href="{{url_for('ticket_new')}}">{{ ic('plus') }}Nuevo ticket</a>{% endblock %}
+{% block body %}
+{% if rows %}
+{% if rows|length > 5 %}<div class="tools"><label class="sr" for="filtro">Filtrar tickets</label><input id="filtro" type="search" placeholder="Buscar por título, cliente o estado" data-filter-table="#tabla-tickets" class="js-only"></div>{% endif %}
+<div class="ledger-wrap"><table class="ledger" id="tabla-tickets">
+  <thead><tr><th scope="col" class="num">N.º</th><th scope="col">Tipo</th><th scope="col">Severidad</th><th scope="col">Título</th><th scope="col">Estado</th><th scope="col">Cliente</th><th scope="col">Fecha</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr><td class="num">{{ r.id }}</td><td>{{ kind(r.kind) }}</td><td><span class="sello sev-{{ r.severity }} sello-{{ r.severity }}">{{ r.severity|sev }}</span></td><th scope="row" class="wrap"><a href="{{url_for('ticket_view',tid=r.id)}}">{{ r.title }}</a></th><td><span class="sello sello-{{ r.status }}">{{ r.status|estado }}</span></td><td>{{ r.client }}</td><td>{{ r.ts|dt }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+{{ empty('box', 'No hay tickets. Si necesitas algo, abre el primero.', url_for('ticket_new'), 'Nuevo ticket') }}
+{% endif %}
 {% endblock %}

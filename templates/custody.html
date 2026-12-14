@@ -1,7 +1,21 @@
-{% extends "base.html" %}{% block cls %}wide{% endblock %}{% block body %}
-<h1>Cadena de custodia</h1>
-{% if me.role in ('forensic','sim_admin') %}<p><a class="btn" href="{{url_for('custody_new')}}">Registrar evidencia</a></p>{% endif %}
-<table><tr><th>Caso</th><th>Cliente</th><th>Archivo</th><th>SHA-256</th><th>Custodio</th><th>Fecha</th></tr>
-{% for r in rows %}<tr><td><a href="{{url_for('custody_view',eid=r.id)}}">{{r.case_ref}}</a></td><td>{{r.client}}</td><td>{{r.filename}}</td><td><code>{{r.sha256[:16]}}…</code></td><td>{{r.custodian}}</td><td>{{r.ts|dt}}</td></tr>
-{% else %}<tr><td colspan="6">Sin evidencias.</td></tr>{% endfor %}</table>
+{% extends "base.html" %}
+{% from "_macros.html" import ic, empty, hash %}
+{% set staff = me.role in ('forensic','sim_admin') %}
+{% block heading %}Custodia{% endblock %}
+{% block lead %}Evidencia con cadena de custodia: cada movimiento queda enlazado con el anterior.{% endblock %}
+{% block action %}{% if staff %}<a class="btn" href="{{url_for('custody_new')}}">{{ ic('plus') }}Registrar evidencia</a>{% endif %}{% endblock %}
+{% block body %}
+{% if rows %}
+{% if rows|length > 5 %}<div class="tools"><label class="sr" for="filtro">Filtrar evidencias</label><input id="filtro" type="search" placeholder="Buscar por caso, cliente o archivo" data-filter-table="#tabla-custodia" class="js-only"></div>{% endif %}
+<div class="ledger-wrap"><table class="ledger" id="tabla-custodia">
+  <thead><tr><th scope="col">Caso</th><th scope="col">Cliente</th><th scope="col">Archivo</th><th scope="col">Huella SHA-256</th><th scope="col">Custodio</th><th scope="col">Fecha</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr><th scope="row"><a href="{{url_for('custody_view',eid=r.id)}}">{{ r.case_ref }}</a></th><td>{{ r.client }}</td><td>{{ r.filename }}</td><td>{{ hash(r.sha256) }}</td><td>{{ r.custodian }}</td><td>{{ r.ts|dt }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+{{ empty('box', 'Todavía no hay evidencias registradas.' if not staff else 'Todavía no hay evidencias. Registra la primera.', url_for('custody_new') if staff else none, 'Registrar evidencia') }}
+{% endif %}
 {% endblock %}

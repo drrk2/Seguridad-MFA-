@@ -1,9 +1,26 @@
-{% extends "base.html" %}{% block cls %}wide{% endblock %}{% block body %}
-<h1>Nuevo ticket</h1>
-<form method="post" action="{{url_for('ticket_new')}}"><input type="hidden" name="csrf" value="{{csrf}}">
-{% if me.role in ('consultant','forensic','sim_admin') %}<label>Cliente</label><select name="client_id" required>{% for c in clients %}<option value="{{c.id}}">{{c.name}}</option>{% endfor %}</select>{% endif %}
-<label>Severidad</label><select name="severity" required>{% for s in severities %}<option value="{{s}}">{{s}}</option>{% endfor %}</select>
-<label>Título</label><input name="title" maxlength="160" required>
-<label>Descripción</label><textarea name="body" rows="6" maxlength="4000" required></textarea>
-<button>Crear</button></form>
+{% extends "base.html" %}
+{% from "_macros.html" import clientselect %}
+{% block heading %}Nuevo ticket{% endblock %}
+{% block lead %}Cuéntanos qué necesitas. Mientras más claro, más rápido te respondemos.{% endblock %}
+{% block body %}
+<form class="panel form" method="post" action="{{url_for('ticket_new')}}">
+  <input type="hidden" name="csrf" value="{{csrf}}">
+  {{ clientselect(clients, me) }}
+  <div class="field">
+    <label for="severity">Severidad</label>
+    <select id="severity" name="severity" required aria-describedby="sev-help">{% for s in severities %}<option value="{{s}}">{{ s|sev }}</option>{% endfor %}</select>
+    <p class="help" id="sev-help">Qué tan urgente es. “Crítica” es para algo que está pasando ahora.</p>
+  </div>
+  <div class="field">
+    <label for="title">Título</label>
+    <input id="title" name="title" maxlength="160" required aria-describedby="title-help">
+    <p class="help" id="title-help">Una frase corta que resuma el tema.</p>
+  </div>
+  <div class="field">
+    <label for="body">Descripción</label>
+    <textarea id="body" name="body" rows="6" maxlength="4000" required aria-describedby="body-help"></textarea>
+    <p class="help" id="body-help">Qué pasó, cuándo y a quién afecta. Hasta 4000 caracteres.</p>
+  </div>
+  <div class="actions"><button class="btn" type="submit">Enviar</button><a class="btn btn-quiet" href="{{url_for('tickets')}}">Cancelar</a></div>
+</form>
 {% endblock %}

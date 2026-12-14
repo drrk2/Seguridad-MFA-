@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "_macros.html" import il %}
+{% block heading %}{{ title or 'Algo salió mal' }}{% endblock %}
+{% block lead %}{{ message or 'No pudimos completar lo que pediste.' }}{% endblock %}
+{% block body %}
+<div class="empty">
+  {{ il('lock') }}
+  <p class="mono muted">Código {{ code }}</p>
+  <a class="btn" href="{{url_for('index')}}">Volver al inicio</a>
+</div>
+{% endblock %}

@@ -5,6 +5,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt && useradd -r -u 10001 sim && mkdir /data && chown sim /data
 COPY *.py ./
 COPY templates ./templates
+COPY static ./static
 USER sim
 VOLUME /data
 EXPOSE 8000

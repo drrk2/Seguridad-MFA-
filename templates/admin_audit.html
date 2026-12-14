@@ -1,7 +1,21 @@
-{% extends "base.html" %}{% block cls %}wide{% endblock %}{% block body %}
-<h1>Auditoría</h1>
-<form method="get" action="{{url_for('admin_audit')}}" class="row"><input name="q" value="{{q}}" maxlength="60" placeholder="evento, usuario o IP" style="flex:1"><button class="inline">Buscar</button></form>
-<table><tr><th>Fecha</th><th>Usuario</th><th>Evento</th><th>IP</th><th>Detalle</th></tr>
-{% for r in rows %}<tr><td>{{r.ts|dt}}</td><td>{{r.username or ''}}</td><td>{{r.event}}</td><td>{{r.ip or ''}}</td><td>{{r.detail}}</td></tr>
-{% else %}<tr><td colspan="5">Sin resultados.</td></tr>{% endfor %}</table>
+{% extends "base.html" %}
+{% from "_macros.html" import ic, empty %}
+{% block heading %}Auditoría{% endblock %}
+{% block lead %}Todo lo que pasa en el portal: entradas, cambios y descargas.{% endblock %}
+{% block body %}
+<div class="tools">
+  <form method="get" action="{{url_for('admin_audit')}}" role="search">
+    <label class="sr" for="q">Buscar en la auditoría</label>
+    <input id="q" name="q" type="search" value="{{q}}" maxlength="60" placeholder="Evento, usuario o IP">
+    <button class="btn btn-sec" type="submit">Buscar</button>
+  </form>
+</div>
+{% if rows %}
+<div class="ledger-wrap"><table class="ledger">
+  <thead><tr><th scope="col">Fecha</th><th scope="col">Usuario</th><th scope="col">Evento</th><th scope="col">IP</th><th scope="col">Detalle</th></tr></thead>
+  <tbody>{% for r in rows %}<tr><td>{{ r.ts|dt }}</td><td>{{ r.username or '' }}</td><td class="mono">{{ r.event }}</td><td class="mono">{{ r.ip or '' }}</td><td>{{ r.detail }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% else %}
+{{ empty('book', 'No encontramos registros con esa búsqueda.' if q else 'Todavía no hay registros.') }}
+{% endif %}
 {% endblock %}

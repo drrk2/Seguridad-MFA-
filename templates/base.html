@@ -1,31 +1,159 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>SIM Aliado Seguro</title>
-<style>
-body{font-family:system-ui,sans-serif;background:#0b1220;color:#e5e9f0;display:grid;place-items:center;min-height:100vh;margin:0}
-main{background:#131c2e;border:1px solid #243049;border-radius:12px;padding:2rem}
-main.narrow{width:min(460px,92vw)}main.wide{width:min(1100px,96vw)}
-h1{font-size:1.3rem;margin:0 0 1rem}label{display:block;margin:.8rem 0 .2rem;font-size:.9rem}
-input{width:100%;box-sizing:border-box;padding:.6rem;border-radius:8px;border:1px solid #33425f;background:#0b1220;color:inherit}
-button{margin-top:1rem;width:100%;padding:.7rem;border:0;border-radius:8px;background:#3b82f6;color:#fff;font-weight:600;cursor:pointer}
-a{color:#7fb0ff}.error{background:#4a1d24;padding:.5rem .7rem;border-radius:8px;margin-bottom:.8rem}
-code{background:#0b1220;padding:.1rem .3rem;border-radius:4px;word-break:break-all}
-table{width:100%;font-size:.75rem;border-collapse:collapse}td,th{padding:.25rem;border-bottom:1px solid #243049;text-align:left}
-.ok{background:#12351f;color:#b7f0c8;padding:.5rem .7rem;border-radius:8px;margin-bottom:.8rem}
-nav.top{display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center;border-bottom:1px solid #243049;padding-bottom:.7rem;margin-bottom:1rem;font-size:.9rem}
-nav.top form{margin:0 0 0 auto;display:flex;gap:.6rem;align-items:center}nav.top button{margin:0;width:auto;padding:.3rem .7rem}
-.btn{display:inline-block;padding:.5rem .9rem;border-radius:8px;background:#3b82f6;color:#fff;text-decoration:none;font-weight:600}
-button.secondary,.btn.secondary{background:#243049;color:#e5e9f0}button.danger{background:#b91c1c}
-button.inline{width:auto;margin:0;padding:.3rem .7rem}form.inline{display:inline}
-.wide table{font-size:.85rem}.badge{display:inline-block;padding:.05rem .5rem;border-radius:999px;font-size:.75rem;background:#243049}
-.low{color:#9fe3b0}.medium{color:#ffd479}.high{color:#ffa45c}.critical{color:#ff6b6b}
-.badge.low{background:#12351f}.badge.medium{background:#4a3b12}.badge.high{background:#4a2a12}.badge.critical{background:#4a1d24}
-.badge.open,.badge.pending,.badge.in_progress,.badge.enrolled{background:#4a3b12}.badge.accepted,.badge.completed,.badge.closed{background:#12351f}
-.badge.rejected,.badge.revoked{background:#4a1d24}.badge.alert{background:#4a1d24}.badge.request{background:#1e3a8a}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin:1rem 0}
-.card{display:block;background:#0b1220;border:1px solid #243049;border-radius:10px;padding:1rem;text-decoration:none;color:inherit}
-.card b{display:block;font-size:1.8rem}.chain-ok{background:#12351f;color:#b7f0c8;padding:.8rem;border-radius:8px;font-weight:700;font-size:1.1rem}
-.chain-bad{background:#7f1d1d;color:#fff;padding:.8rem;border-radius:8px;font-weight:700;font-size:1.1rem}
-.row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}textarea,select{width:100%;box-sizing:border-box;padding:.6rem;border-radius:8px;border:1px solid #33425f;background:#0b1220;color:inherit}
-.steps{font-size:.8rem;color:#8fa0c0;margin-bottom:1rem}
-</style></head><body><main class="{% block cls %}narrow{% endblock %}"><div class="steps"><b>SIM Aliado Seguro</b> · Acceso protegido con 2FA</div>{% if me %}<nav class="top"><a href="{{url_for('panel')}}">Panel</a><a href="{{url_for('deliverables')}}">Entregables</a><a href="{{url_for('tickets')}}">Tickets</a><a href="{{url_for('custody')}}">Custodia</a><a href="{{url_for('authorizations')}}">Autorizaciones</a><a href="{{url_for('training')}}">Capacitación</a><a href="{{url_for('password')}}">Contraseña</a>{% if me.role=='sim_admin' %}<a href="{{url_for('admin_users')}}">Usuarios</a><a href="{{url_for('admin_clients')}}">Clientes</a><a href="{{url_for('admin_audit')}}">Auditoría</a>{% endif %}<form method="post" action="{{url_for('logout')}}"><span>{{me.username}} ({{me.role}})</span><input type="hidden" name="csrf" value="{{csrf}}"><button class="secondary">Salir</button></form></nav>{% endif %}{% with m=get_flashed_messages(with_categories=true) %}{% for c,t in m %}<div class="{{c}}">{{t}}</div>{% endfor %}{% endwith %}
-{% block body %}{% endblock %}</main></body></html>
+{%- from "_macros.html" import ic -%}
+{%- set shell = me and not plain -%}
+{%- set demo_on = demo is defined and demo and demo.enabled -%}
+{%- macro flashes() -%}
+{%- with m = get_flashed_messages(with_categories=true) -%}
+{%- if m -%}<div class="flashes">
+{%- for c, t in m -%}{%- set bad = (c == 'error') -%}
+<div class="flash {{ 'flash-error' if bad else 'flash-ok' }}" role="{{ 'alert' if bad else 'status' }}">{{ ic('alert' if bad else 'check') }}<p>{{ t }}</p><button type="button" class="flash-x js-only" data-dismiss aria-label="Cerrar aviso">{{ ic('x') }}</button></div>
+{%- endfor -%}</div>{%- endif -%}
+{%- endwith -%}
+{%- endmacro -%}
+{%- macro ribbon() -%}
+{%- if demo_on -%}<p class="ribbon">Entorno de demostración · los datos son ficticios</p>{%- endif -%}
+{%- endmacro -%}
+{%- macro navlink(ep, label, icon, also=()) -%}
+<a href="{{ url_for(ep) }}"{% if request.endpoint == ep or request.endpoint in also %} aria-current="page"{% endif %}>{{ ic(icon) }}<span>{{ label }}</span></a>
+{%- endmacro -%}
+{%- macro sidebar() -%}
+<a class="brand" href="{{ url_for('panel') }}" aria-label="SIM Aliado Seguro, ir al inicio">
+  <svg class="logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="2" y="2" width="28" height="28" rx="7"/><circle cx="16" cy="13" r="3.4"/><path d="M14.6 16.2 13.4 23h5.2l-1.2-6.8"/></svg>
+  <span class="brand-t"><b>SIM</b><small>Aliado Seguro</small></span>
+</a>
+{{ ribbon() }}
+<nav class="nav" aria-label="Principal">
+  <p class="nav-h">Trabajo</p>
+  {{ navlink('panel', 'Inicio', 'home') }}
+  {{ navlink('deliverables', 'Entregables', 'file', ('deliverable_new', 'deliverable_view')) }}
+  {{ navlink('tickets', 'Tickets', 'ticket', ('ticket_new', 'ticket_view')) }}
+  <p class="nav-h">Evidencia</p>
+  {{ navlink('custody', 'Custodia', 'chain', ('custody_new', 'custody_view')) }}
+  {{ navlink('authorizations', 'Autorizaciones', 'shield', ('authorization_new', 'authorization_view')) }}
+  <p class="nav-h">Aprender</p>
+  {{ navlink('training', 'Capacitación', 'book') }}
+  {% if me.role == 'sim_admin' %}
+  <p class="nav-h">Administración</p>
+  {{ navlink('admin_users', 'Usuarios', 'users') }}
+  {{ navlink('admin_clients', 'Clientes', 'building') }}
+  {{ navlink('admin_audit', 'Auditoría', 'search') }}
+  {% endif %}
+</nav>
+<div class="chip">
+  <div class="chip-who">
+    <span class="avatar" aria-hidden="true">{{ me.username[:2]|upper }}</span>
+    <span class="chip-t"><b>{{ me.username }}</b><small>{{ me.role|rol }}</small></span>
+  </div>
+  <div class="chip-links">
+    <a href="{{ url_for('password') }}"{% if request.endpoint == 'password' %} aria-current="page"{% endif %}>{{ ic('key') }}<span>Mi contraseña</span></a>
+    <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit">{{ ic('logout') }}<span>Salir</span></button></form>
+  </div>
+</div>
+{%- endmacro -%}
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>{{ self.heading()|striptags|trim }} · SIM Aliado Seguro</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body{% if server_now is defined %} data-server-now="{{ server_now }}"{% endif %}>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7M6 10v10h12V10M10 20v-5h4v5"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/></symbol>
+<symbol id="i-ticket" viewBox="0 0 24 24"><path d="M4 6h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4zM10 6v12"/></symbol>
+<symbol id="i-chain" viewBox="0 0 24 24"><path d="M10 14a3.5 3.5 0 0 0 5 0l3-3a3.5 3.5 0 0 0-5-5l-1 1M14 10a3.5 3.5 0 0 0-5 0l-3 3a3.5 3.5 0 0 0 5 5l1-1"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6zM9 12l2 2 4-4"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19c0-3 2.5-5 6-5s6 2 6 5M16 5.5a3 3 0 0 1 0 5.5M18 14c2 .6 3 2.2 3 5"/></symbol>
+<symbol id="i-building" viewBox="0 0 24 24"><path d="M5 21V4h9v17M14 9h5v12M8 8h3M8 12h3M8 16h3M3 21h18"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><path d="M4 6h10M4 11h6M4 16h5M16 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19.5 20.5 18.8 19.8"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><path d="M7 14a4 4 0 1 1 3.5-3H20v3h-3v2h-3v-2h-3.5A4 4 0 0 1 7 14z"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 21 20H3zM12 10v4M12 17v.5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12.5l3 3 5-6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5M7 9l5-5 5 5M5 20h14"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+<symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H4v-7h16v7h-3M7 14h10v6H7z"/></symbol>
+<symbol id="il-book" viewBox="0 0 96 72"><path d="M10 14c12-3 26-2 38 4v44c-12-6-26-7-38-4zM86 14c-12-3-26-2-38 4v44c12-6 26-7 38-4zM18 26c8-1 16 0 24 3M18 36c8-1 16 0 24 3M18 46c8-1 16 0 24 3M78 26c-8-1-16 0-24 3M78 36c-8-1-16 0-24 3"/></symbol>
+<symbol id="il-box" viewBox="0 0 96 72"><path d="M14 28h68l-6 34H20zM14 28l8-14h52l8 14M36 40h24M40 14v14M56 14v14"/></symbol>
+<symbol id="il-ok" viewBox="0 0 96 72"><path d="M24 12h40l10 10v38H24zM64 12v10h10M34 34h14M34 44h22M60 50l5 5 11-12"/></symbol>
+<symbol id="il-lock" viewBox="0 0 96 72"><path d="M28 34h40v28H28zM36 34v-8a12 12 0 0 1 24 0v8M48 44v8M12 20h8M76 52h8M14 54h6"/></symbol>
+</defs>
+</svg>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+{% if shell %}
+<div class="shell">
+  <aside class="side">{{ sidebar() }}</aside>
+  <div class="topbar">
+    <details class="topmenu">
+      <summary><span class="topmenu-b">SIM <small>Aliado Seguro</small></span><span class="topmenu-btn">{{ ic('menu') }}<span>Menú</span></span></summary>
+      <div class="topmenu-panel">{{ sidebar() }}</div>
+    </details>
+  </div>
+  <main id="contenido" class="main" tabindex="-1">
+    {{ flashes() }}
+    <header class="pagehead">
+      <div class="pagehead-t"><h1>{% block heading %}{% endblock %}</h1><p class="lead">{% block lead %}{% endblock %}</p></div>
+      <div class="pagehead-a">{% block action %}{% endblock %}</div>
+    </header>
+    {% block body %}{% endblock %}
+  </main>
+</div>
+{% else %}
+{{ ribbon() }}
+<div class="gate">
+  <aside class="gate-art noprint" aria-label="Sobre SIM Aliado Seguro">
+    <div class="gate-brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="2" y="2" width="28" height="28" rx="7"/><circle cx="16" cy="13" r="3.4"/><path d="M14.6 16.2 13.4 23h5.2l-1.2-6.8"/></svg>
+      <span class="brand-t"><b>SIM</b><small>Aliado Seguro</small></span>
+    </div>
+    <svg class="vault" viewBox="0 0 360 260" aria-hidden="true" focusable="false">
+      <g class="vault-line">
+        <rect x="70" y="14" width="220" height="200" rx="10"/>
+        <rect x="80" y="24" width="200" height="180" rx="6" stroke-dasharray="2 5"/>
+        <circle cx="180" cy="114" r="70"/>
+        <circle cx="180" cy="114" r="56"/>
+        <circle cx="180" cy="114" r="14"/>
+        <path d="M180 100v-34M180 128v34M166 114h-34M194 114h34M170 104l-24-24M190 124l24 24M190 104l24-24M170 124l-24 24"/>
+        <circle cx="180" cy="114" r="5"/>
+        <path d="M66 52h12v22H66zM66 150h12v22H66zM282 100h8v28h-8z"/>
+        <path d="M110 214v14M250 214v14M96 228h28M236 228h28"/>
+        <path d="M20 246h320"/>
+        <path d="M120 240c20-6 40-6 60 0 20-6 40-6 60 0v-8c-20-6-40-6-60 0-20-6-40-6-60 0z"/>
+        <path d="M180 232v8"/>
+      </g>
+    </svg>
+    <p class="gate-lead">Informes, evidencias y autorizaciones de tus clientes, en un solo lugar.</p>
+    <ol class="gate-steps">
+      <li{% if step == 1 %} aria-current="step"{% endif %}><span class="n">1</span>Escribes tu usuario y contraseña</li>
+      <li{% if step == 2 %} aria-current="step"{% endif %}><span class="n">2</span>Pones el código que muestra tu app</li>
+      <li{% if step == 3 %} aria-current="step"{% endif %}><span class="n">3</span>Entras al portal</li>
+    </ol>
+  </aside>
+  <main id="contenido" class="gate-form" tabindex="-1">
+    <div class="gate-panel">
+      {{ flashes() }}
+      {% if step %}
+      <ol class="stepper noprint" aria-label="Progreso de acceso">
+        <li class="{{ 'done' if step > 1 else '' }}"{% if step == 1 %} aria-current="step"{% endif %}><span class="n">1</span>Contraseña</li>
+        <li class="{{ 'done' if step > 2 else '' }}"{% if step == 2 %} aria-current="step"{% endif %}><span class="n">2</span>Código</li>
+      </ol>
+      {% endif %}
+      <h1>{{ self.heading() }}</h1>
+      <p class="lead noprint">{{ self.lead() }}</p>
+      {{ self.body() }}
+    </div>
+  </main>
+</div>
+{% endif %}
+</body>
+</html>

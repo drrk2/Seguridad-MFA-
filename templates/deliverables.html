@@ -1,7 +1,21 @@
-{% extends "base.html" %}{% block cls %}wide{% endblock %}{% block body %}
-<h1>Entregables</h1>
-{% if me.role in ('consultant','forensic','sim_admin') %}<p><a class="btn" href="{{url_for('deliverable_new')}}">Publicar</a></p>{% endif %}
-<table><tr><th>ID</th><th>Título</th><th>Versión</th><th>Cliente</th><th>Publicado por</th><th>Fecha</th><th>Tamaño</th><th>SHA-256</th></tr>
-{% for r in rows %}<tr><td>{{r.id}}</td><td><a href="{{url_for('deliverable_view',did=r.id)}}">{{r.title}}</a></td><td>v{{r.version}}</td><td>{{r.client}}</td><td>{{r.uploader}}</td><td>{{r.ts|dt}}</td><td>{{r.size}} B</td><td><code>{{r.sha256}}</code></td></tr>
-{% else %}<tr><td colspan="8">Sin entregables.</td></tr>{% endfor %}</table>
+{% extends "base.html" %}
+{% from "_macros.html" import ic, empty, hash, filesize %}
+{% set staff = me.role in ('consultant','forensic','sim_admin') %}
+{% block heading %}Entregables{% endblock %}
+{% block lead %}Informes y archivos que SIM publica para cada cliente. Cada versión lleva su huella SHA-256.{% endblock %}
+{% block action %}{% if staff %}<a class="btn" href="{{url_for('deliverable_new')}}">{{ ic('plus') }}Subir entregable</a>{% endif %}{% endblock %}
+{% block body %}
+{% if rows %}
+{% if rows|length > 5 %}<div class="tools"><label class="sr" for="filtro">Filtrar entregables</label><input id="filtro" type="search" placeholder="Buscar por título, cliente o fecha" data-filter-table="#tabla-entregables" class="js-only"></div>{% endif %}
+<div class="ledger-wrap"><table class="ledger" id="tabla-entregables">
+  <thead><tr><th scope="col" class="num">N.º</th><th scope="col">Título</th><th scope="col" class="num">Versión</th><th scope="col">Cliente</th><th scope="col">Publicado por</th><th scope="col">Fecha</th><th scope="col" class="num">Tamaño</th><th scope="col">Huella SHA-256</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr><td class="num">{{ r.id }}</td><th scope="row"><a href="{{url_for('deliverable_view',did=r.id)}}">{{ r.title }}</a></th><td class="num">v{{ r.version }}</td><td>{{ r.client }}</td><td>{{ r.uploader }}</td><td>{{ r.ts|dt }}</td><td class="num">{{ filesize(r.size) }}</td><td>{{ hash(r.sha256) }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+{{ empty('box', 'Todavía no hay entregables. Cuando SIM suba un informe, lo verás aquí.' if not staff else 'Todavía no hay entregables. Sube el primero.', url_for('deliverable_new') if staff else none, 'Subir entregable') }}
+{% endif %}
 {% endblock %}

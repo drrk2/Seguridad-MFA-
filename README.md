@@ -16,6 +16,14 @@ Entregables, mesa de servicio + API de alertas, cadena de custodia, autorizacion
 (`client_admin`, `client_reader`, `consultant`, `forensic`, `sim_admin`). Detalle y API en [docs/despliegue-produccion.md](docs/despliegue-produccion.md).
 Demo local: `python manage.py seed-demo` crea un cliente y un usuario por rol con contraseñas aleatorias.
 
+## Entorno de demostración
+Con `SIM_DEMO=1` el portal carga datos ficticios (dos clientes, siete usuarios, informes, tickets, evidencia con su cadena de custodia, autorizaciones y cursos) y la pantalla de entrada lista las cuentas de prueba (contraseña `Demo-Portal-2026`). Cada cuenta activa su app autenticadora la primera vez.
+Con `SIM_DEMO_SHOW_CODE=1` el segundo paso muestra además el código vigente, para ensayar sin teléfono. **Solo para demostraciones: nunca en un servidor con datos reales.**
+Con Docker: `python setup.py --demo` agrega esas dos variables al archivo de entorno y luego `docker compose up -d --build`.
+
+## Presentación
+`presentacion/presentacion.html` (15 diapositivas, arquitectura, herramientas y tres animaciones; teclas: ← → para avanzar, N notas, D salta las capturas si haces la demo en vivo, F pantalla completa). No avanza sola. `python presentacion/shots.py` regenera las capturas contra un servidor de demostración y `python presentacion/build.py` arma el archivo.
+
 ## Matriz de controles vs. PSI
 [docs/matriz-controles-psi.md](docs/matriz-controles-psi.md): qué riesgo del PSI cubre cada control del portal, con su prueba o captura.
 

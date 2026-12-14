@@ -1,7 +1,21 @@
-{% extends "base.html" %}{% block cls %}wide{% endblock %}{% block body %}
-<h1>Autorizaciones de pruebas</h1>
-{% if me.role in ('consultant','sim_admin') %}<p><a class="btn" href="{{url_for('authorization_new')}}">Nueva autorización</a></p>{% endif %}
-<table><tr><th>ID</th><th>Título</th><th>Cliente</th><th>Ventana (UTC)</th><th>Estado</th></tr>
-{% for r in rows %}<tr><td>{{r.id}}</td><td><a href="{{url_for('authorization_view',aid=r.id)}}">{{r.title}}</a></td><td>{{r.client}}</td><td>{{r.window_start|dt}} → {{r.window_end|dt}}</td><td><span class="badge {{r.status}}">{{r.status}}</span></td></tr>
-{% else %}<tr><td colspan="5">Sin autorizaciones.</td></tr>{% endfor %}</table>
+{% extends "base.html" %}
+{% from "_macros.html" import ic, empty %}
+{% set can_new = me.role in ('consultant','sim_admin') %}
+{% block heading %}Autorizaciones{% endblock %}
+{% block lead %}Permisos firmados por el cliente para hacer pruebas de seguridad, con su alcance y su ventana de fechas.{% endblock %}
+{% block action %}{% if can_new %}<a class="btn" href="{{url_for('authorization_new')}}">{{ ic('plus') }}Nueva autorización</a>{% endif %}{% endblock %}
+{% block body %}
+{% if rows %}
+{% if rows|length > 5 %}<div class="tools"><label class="sr" for="filtro">Filtrar autorizaciones</label><input id="filtro" type="search" placeholder="Buscar por título, cliente o estado" data-filter-table="#tabla-autorizaciones" class="js-only"></div>{% endif %}
+<div class="ledger-wrap"><table class="ledger" id="tabla-autorizaciones">
+  <thead><tr><th scope="col" class="num">N.º</th><th scope="col">Título</th><th scope="col">Cliente</th><th scope="col">Ventana de trabajo (UTC)</th><th scope="col">Estado</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr><td class="num">{{ r.id }}</td><th scope="row" class="wrap"><a href="{{url_for('authorization_view',aid=r.id)}}">{{ r.title }}</a></th><td>{{ r.client }}</td><td>{{ r.window_start|dt }} → {{ r.window_end|dt }}</td><td><span class="sello sello-{{ r.status }}">{{ r.status|estado }}</span></td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+{{ empty('ok', 'No hay autorizaciones todavía.', url_for('authorization_new') if can_new else none, 'Nueva autorización') }}
+{% endif %}
 {% endblock %}

@@ -1,18 +1,57 @@
-{% extends "base.html" %}{% block cls %}wide{% endblock %}{% block body %}
-<h1>Evidencia: {{e.case_ref}}</h1>
-{% if ok %}<div class="chain-ok">Cadena íntegra</div>{% else %}<div class="chain-bad">CADENA ALTERADA</div>{% endif %}
-<p>Cliente: <b>{{client}}</b> · Custodio actual: <b>{{custodian}}</b> · {{e.filename}} · {{e.size}} B · {{e.ts|dt}}</p>
-<p>{{e.description}}</p><p>SHA-256: <code>{{e.sha256}}</code></p>
-<h3>Registro de custodia</h3><table><tr><th>Fecha</th><th>Actor</th><th>Acción</th><th>Destino</th><th>Nota</th><th>Hash</th></tr>
-{% for l in entries %}<tr><td>{{l.ts|dt}}</td><td>{{l.actor}}</td><td>{{l.action}}</td><td>{{l.target or ''}}</td><td>{{l.note}}</td><td><code>{{l.entry_hash[:16]}}…</code></td></tr>{% endfor %}</table>
+{% extends "base.html" %}
+{% from "_macros.html" import ic, hash, hashfull, filesize, drop %}
+{% block heading %}Caso {{ e.case_ref }}{% endblock %}
+{% block lead %}{{ e.filename }} · {{ filesize(e.size) }} · registrado el {{ e.ts|dt }}{% endblock %}
+{% block action %}{% if can_act %}<a class="btn btn-sec" href="{{url_for('custody_download',eid=e.id)}}">{{ ic('download') }}Descargar evidencia</a>{% endif %}{% endblock %}
+{% block body %}
+{% if ok %}
+<div class="banner banner-ok" role="status">{{ ic('check') }}<p><strong>Cadena íntegra.</strong> La cadena está completa: cada registro enlaza con el anterior.</p></div>
+{% else %}
+<div class="banner banner-bad" role="alert">{{ ic('alert') }}<p><strong>CADENA ALTERADA:</strong> algún registro fue modificado.</p></div>
+{% endif %}
+<dl class="ficha">
+  <dt>Cliente</dt><dd>{{ client }}</dd>
+  <dt>Custodio actual</dt><dd>{{ custodian }}</dd>
+  <dt>Descripción</dt><dd class="pre">{{ e.description }}</dd>
+  <dt>Huella SHA-256</dt><dd>{{ hashfull(e.sha256) }}</dd>
+</dl>
+
+<section class="sec" aria-labelledby="historial">
+  <div class="sec-h"><h2 id="historial">Historial de custodia</h2></div>
+  <ol class="timeline">
+  {% for l in entries %}
+    <li>
+      <div class="tl-head"><b>{{ l.action|accion }}</b><span class="tl-meta">{{ l.actor }}{% if l.target %} → {{ l.target }}{% endif %} · {{ l.ts|dt }}</span></div>
+      {% if l.note %}<p class="tl-note">{{ l.note }}</p>{% endif %}
+      {{ hash(l.entry_hash) }}
+    </li>
+  {% endfor %}
+  </ol>
+</section>
 {% if can_act %}
-<h3>Transferir custodia</h3>
-<form method="post" action="{{url_for('custody_transfer',eid=e.id)}}"><input type="hidden" name="csrf" value="{{csrf}}">
-<label>Nuevo custodio</label><select name="to" required>{% for s in staff %}{% if s.id!=e.custodian_id %}<option value="{{s.id}}">{{s.username}} ({{s.role}})</option>{% endif %}{% endfor %}</select>
-<label>Nota</label><textarea name="note" rows="2" maxlength="500"></textarea><button>Transferir</button></form>
-<h3>Verificar integridad con un archivo</h3>
-<form method="post" enctype="multipart/form-data" action="{{url_for('custody_verify',eid=e.id)}}"><input type="hidden" name="csrf" value="{{csrf}}">
-<input type="file" name="file" required><button>Verificar</button></form>
-<p><a class="btn secondary" href="{{url_for('custody_download',eid=e.id)}}">Descargar evidencia</a></p>
+<div class="cols sec">
+  <form class="panel" method="post" action="{{url_for('custody_transfer',eid=e.id)}}" data-confirm="¿Transferir la custodia? Dejarás de poder transferirla.">
+    <input type="hidden" name="csrf" value="{{csrf}}">
+    <h2>Transferir custodia</h2>
+    <p class="help">La persona que elijas será el nuevo custodio.</p>
+    <div class="field">
+      <label for="to">Nuevo custodio</label>
+      <select id="to" name="to" required>{% for s in staff %}{% if s.id != e.custodian_id %}<option value="{{s.id}}">{{ s.username }} ({{ s.role|rol }})</option>{% endif %}{% endfor %}</select>
+    </div>
+    <div class="field">
+      <label for="note">Nota</label>
+      <textarea id="note" name="note" rows="2" maxlength="500" aria-describedby="note-help"></textarea>
+      <p class="help" id="note-help">Opcional. Queda en el historial.</p>
+    </div>
+    <button class="btn" type="submit">Transferir</button>
+  </form>
+  <form class="panel" method="post" enctype="multipart/form-data" action="{{url_for('custody_verify',eid=e.id)}}">
+    <input type="hidden" name="csrf" value="{{csrf}}">
+    <h2>Comprobar un archivo</h2>
+    <p class="help">Sube una copia y revisamos que su huella sea la misma.</p>
+    {{ drop('Hasta 20 MB. El resultado queda en el historial.') }}
+    <button class="btn" type="submit">Comprobar</button>
+  </form>
+</div>
 {% endif %}
 {% endblock %}

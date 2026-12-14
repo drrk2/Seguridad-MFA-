@@ -22,6 +22,7 @@ from flask import (Flask, abort, flash, g, redirect, render_template, request,
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import check_password_hash, generate_password_hash
 
+import demo
 import portal
 import totp
 
@@ -38,6 +39,16 @@ ROLES = ("client_admin", "client_reader", "consultant", "forensic", "sim_admin")
 STAFF = ("consultant", "forensic", "sim_admin")
 CLIENT = ("client_admin", "client_reader")
 UPLOAD_ENDPOINTS = ("deliverable_new", "custody_new", "custody_verify")
+LABELS = {
+    "rol": {"client_admin": "Administrador del cliente", "client_reader": "Lector del cliente",
+            "consultant": "Consultor", "forensic": "Analista forense", "sim_admin": "Administrador de SIM"},
+    "estado": {"open": "Abierto", "in_progress": "En proceso", "closed": "Cerrado", "pending": "Pendiente",
+               "accepted": "Aceptada", "rejected": "Rechazada", "revoked": "Revocada",
+               "enrolled": "Inscrito", "completed": "Completado"},
+    "sev": {"low": "Baja", "medium": "Media", "high": "Alta", "critical": "Crítica"},
+    "accion": {"registered": "Registro", "transfer": "Transferencia", "verify_ok": "Verificación correcta",
+               "verify_MISMATCH": "Verificación fallida", "download": "Descarga"},
+}
 LOG = logging.getLogger("sim.portal")
 DUMMY_HASH = generate_password_hash("dummy-for-timing")
 
@@ -160,22 +171,22 @@ def create_app(db_path=None, clock=time.time):
             def wrapper(*a, **kw):
                 if session.get("stage") != stage or current_user() is None:
                     log("blocked_access", detail=f"{request.path} stage={session.get('stage')}")
-                    flash("Debes completar la autenticación en orden.", "error")
+                    flash("Primero termina el segundo paso para entrar.", "error")
                     return redirect(url_for("login"))
                 if stage != "authenticated" and app.clock() - session["t"] > PENDING_TTL:
                     log("pending_expired", current_user()["username"])
                     session.clear()
-                    flash("La verificación expiró, inicia sesión de nuevo.", "error")
+                    flash("Se acabó el tiempo. Inicia sesión otra vez.", "error")
                     return redirect(url_for("login"))
                 if stage == "authenticated":
                     if app.clock() - session["t"] > IDLE_TTL:
                         log("session_idle_expired", current_user()["username"])
                         session.clear()
-                        flash("Sesión cerrada por inactividad.", "error")
+                        flash("Cerramos tu sesión por inactividad.", "error")
                         return redirect(url_for("login"))
                     session["t"] = app.clock()
                     if current_user()["must_change"] and request.endpoint not in ("password", "logout"):
-                        flash("Debes cambiar tu contraseña inicial.", "error")
+                        flash("Cambia tu contraseña inicial para continuar.", "error")
                         return redirect(url_for("password"))
                 return f(*a, **kw)
             return wrapper
@@ -190,7 +201,7 @@ def create_app(db_path=None, clock=time.time):
                 abort(413)
             expected = session.get("csrf", "")
             if not expected or not hmac.compare_digest(expected, request.form.get("csrf", "")):
-                abort(400, "CSRF token invalido")
+                abort(400, "La página caducó. Vuelve a cargarla e intenta otra vez.")
 
     @app.before_request
     def ip_throttle():
@@ -209,11 +220,38 @@ def create_app(db_path=None, clock=time.time):
         if "csrf" not in session:
             session["csrf"] = token()
         me = current_user() if session.get("stage") == "authenticated" else None
-        return {"csrf": session["csrf"], "me": me}
+        enabled = os.environ.get("SIM_DEMO") == "1"
+        show = enabled and os.environ.get("SIM_DEMO_SHOW_CODE") == "1"
+        return {"csrf": session["csrf"], "me": me, "server_now": app.clock(),
+                "demo": {"enabled": enabled, "show_code": show,
+                         "accounts": list(demo.DEMO_ACCOUNTS) if enabled else []}}
 
     @app.template_filter("dt")
     def fmt_dt(ts):
         return portal.fmt_dt(ts)
+
+    for fname, labels in LABELS.items():
+        app.add_template_filter((lambda m: lambda v: m.get(v, v))(labels), fname)
+
+    def error_page(code, title, message):
+        def handler(_):
+            return render_template("error.html", code=code, title=title, message=message), code
+        return handler
+
+    for code, title, message in (
+            (400, "No se pudo completar", "La página caducó. Vuelve a cargarla e intenta otra vez."),
+            (403, "Sin permiso", "No tienes permiso para ver esto."),
+            (404, "No encontrada", "No encontramos esa página."),
+            (413, "Archivo muy grande", "El archivo es demasiado grande."),
+            (429, "Demasiados intentos", "Demasiados intentos. Espera unos minutos."),
+            (500, "Algo salió mal", "Algo salió mal de nuestro lado. Intenta de nuevo en un momento.")):
+        app.register_error_handler(code, error_page(code, title, message))
+
+    def demo_extra(u):
+        """TOTP code valid right now; only when the demo explicitly allows showing it."""
+        if os.environ.get("SIM_DEMO") == "1" and os.environ.get("SIM_DEMO_SHOW_CODE") == "1":
+            return {"demo_code": totp.code_at(seed_of(u), app.clock())}
+        return {}
 
     def require_auth(*roles):
         """Authenticated (both factors) and, when given, one of `roles`."""
@@ -267,18 +305,18 @@ def create_app(db_path=None, clock=time.time):
             new = request.form.get("new", "")
             if not check_password_hash(u["pw_hash"], request.form.get("current", "")):
                 register_fail(u, "reauth_fail")
-                flash("Contraseña actual incorrecta.", "error")
+                flash("La contraseña actual es incorrecta.", "error")
             elif len(new) < 12:
                 flash("La nueva contraseña debe tener al menos 12 caracteres.", "error")
             elif new == request.form.get("current", ""):
-                flash("La nueva contraseña debe ser distinta.", "error")
+                flash("La nueva contraseña debe ser distinta a la actual.", "error")
             else:
                 db().execute("UPDATE users SET pw_hash=?,must_change=0 WHERE id=?",
                              (generate_password_hash(new), u["id"]))
                 db().commit()
                 log("password_changed", u["username"])
                 start_stage("authenticated", u["id"])      # new session id/csrf after a credential change
-                flash("Contraseña actualizada.", "ok")
+                flash("Tu contraseña quedó actualizada.", "ok")
                 return redirect(url_for("panel"))
         return render_template("password.html")
 
@@ -295,9 +333,9 @@ def create_app(db_path=None, clock=time.time):
             username = request.form.get("username", "").strip()
             password = request.form.get("password", "")
             if not (3 <= len(username) <= 32 and username.replace("_", "").isalnum()):
-                flash("Usuario: 3-32 caracteres, letras, numeros o _.", "error")
+                flash("El usuario debe tener de 3 a 32 caracteres: letras, números o guion bajo (_).", "error")
             elif len(password) < 10:
-                flash("La contrasena debe tener al menos 10 caracteres.", "error")
+                flash("La contraseña debe tener al menos 10 caracteres.", "error")
             else:
                 try:
                     cur = db().execute(
@@ -323,7 +361,7 @@ def create_app(db_path=None, clock=time.time):
                 log("login_fail", username, "unknown user")
             elif locked(u):
                 log("login_locked", username)
-                flash("Cuenta bloqueada temporalmente. Intenta mas tarde.", "error")
+                flash("Tu cuenta quedó bloqueada unos minutos. Intenta de nuevo más tarde.", "error")
                 return render_template("login.html")
             elif check_password_hash(u["pw_hash"], password):
                 log("password_ok", username)
@@ -331,7 +369,7 @@ def create_app(db_path=None, clock=time.time):
                 return redirect(url_for("verify" if u["totp_confirmed"] else "enroll"))
             else:
                 register_fail(u, "login_fail")
-            flash("Usuario o contrasena incorrectos.", "error")   # same message in both cases
+            flash("Usuario o contraseña incorrectos.", "error")   # same message in both cases
         return render_template("login.html")
 
     @app.route("/enroll", methods=["GET", "POST"])
@@ -350,11 +388,11 @@ def create_app(db_path=None, clock=time.time):
                 start_stage("authenticated", u["id"])
                 return render_template("recovery.html", codes=codes)
             register_fail(u, "enroll_code_fail")
-            flash("Codigo incorrecto.", "error")
+            flash("Código incorrecto.", "error")
         seed = seed_of(u)
         qr = segno.make(totp.provisioning_uri(seed, u["username"])).svg_inline(
             scale=5, dark="#0b1220", light="#ffffff")
-        return render_template("enroll.html", qr=qr, seed=seed)
+        return render_template("enroll.html", qr=qr, seed=seed, **demo_extra(u))
 
     @app.route("/verify", methods=["GET", "POST"])
     @require_stage("pending_2fa")
@@ -364,7 +402,7 @@ def create_app(db_path=None, clock=time.time):
             if locked(u):
                 log("verify_locked", u["username"])
                 session.clear()
-                flash("Cuenta bloqueada temporalmente. Intenta mas tarde.", "error")
+                flash("Tu cuenta quedó bloqueada unos minutos. Intenta de nuevo más tarde.", "error")
                 return redirect(url_for("login"))
             step = totp.verify(seed_of(u), request.form.get("code", "").strip(),
                                app.clock(), u["last_step"])
@@ -375,11 +413,11 @@ def create_app(db_path=None, clock=time.time):
                 start_stage("authenticated", u["id"])
                 return redirect(url_for("panel"))
             register_fail(u, "2fa_fail")
-            flash("Codigo incorrecto, expirado o ya usado.", "error")
+            flash("Código incorrecto, vencido o ya usado.", "error")
             if locked(db().execute("SELECT * FROM users WHERE id=?", (u["id"],)).fetchone()):
                 session.clear()
                 return redirect(url_for("login"))
-        return render_template("verify.html", username=u["username"])
+        return render_template("verify.html", username=u["username"], **demo_extra(u))
 
     @app.route("/recover", methods=["GET", "POST"])
     @require_stage("pending_2fa")
@@ -390,7 +428,7 @@ def create_app(db_path=None, clock=time.time):
             if locked(u):
                 log("verify_locked", u["username"])
                 session.clear()
-                flash("Cuenta bloqueada temporalmente. Intenta mas tarde.", "error")
+                flash("Tu cuenta quedó bloqueada unos minutos. Intenta de nuevo más tarde.", "error")
                 return redirect(url_for("login"))
             cur = db().execute("UPDATE recovery SET used=1 WHERE user_id=? AND code_hash=? AND used=0",
                                (u["id"], recovery_hash(request.form.get("code", "").strip())))
@@ -402,7 +440,7 @@ def create_app(db_path=None, clock=time.time):
                 start_stage("authenticated", u["id"])
                 return redirect(url_for("panel"))
             register_fail(u, "recovery_fail")
-            flash("Codigo de recuperacion invalido o ya usado.", "error")
+            flash("Código de recuperación incorrecto o ya usado.", "error")
             if locked(db().execute("SELECT * FROM users WHERE id=?", (u["id"],)).fetchone()):
                 session.clear()
                 return redirect(url_for("login"))
@@ -422,7 +460,8 @@ def create_app(db_path=None, clock=time.time):
         left = db().execute("SELECT COUNT(*) FROM recovery WHERE user_id=? AND used=0",
                             (u["id"],)).fetchone()[0]
         return render_template("panel.html", username=u["username"], events=events,
-                               recovery_left=left, stats=portal.dashboard(db(), u))
+                               recovery_left=left, stats=portal.dashboard(db(), u),
+                               pending=portal.pending_items(db(), u))
 
     @app.post("/logout")
     def logout():
@@ -447,6 +486,8 @@ def create_app(db_path=None, clock=time.time):
     portal.register(app, SimpleNamespace(
         db=db, log=log, vault=vault, current_user=current_user, require_auth=require_auth,
         register_fail=register_fail, locked=locked))
+    if os.environ.get("SIM_DEMO") == "1":
+        demo.seed(app)
     return app
 
 

@@ -1,13 +1,54 @@
-{% extends "base.html" %}{% block cls %}wide{% endblock %}{% block body %}
-<h1>Panel principal</h1><p>Sesión completa (2 factores) de <b>{{username}}</b>.</p>
-<p>Códigos de recuperación disponibles: <b>{{recovery_left}}</b></p>
-<div class="cards">
-<a class="card" href="{{url_for('deliverables')}}"><b>{{stats.deliverables}}</b>Entregables</a>
-<a class="card" href="{{url_for('tickets')}}"><b>{{stats.tickets_open}}</b>Tickets abiertos</a>
-<a class="card" href="{{url_for('custody')}}"><b>{{stats.evidence}}</b>Evidencias</a>
-<a class="card" href="{{url_for('authorizations')}}"><b>{{stats.auth_pending}}</b>Autorizaciones pendientes</a>
-</div>
-<h3>Bitácora forense (últimos eventos)</h3>
-<table><tr><th>Epoch</th><th>Evento</th><th>Detalle</th></tr>
-{% for e in events %}<tr><td>{{e.ts|int}}</td><td>{{e.event}}</td><td>{{e.detail}}</td></tr>{% endfor %}</table>
-<form method="post" action="{{url_for('logout')}}"><input type="hidden" name="csrf" value="{{csrf}}"><button>Cerrar sesión</button></form>{% endblock %}
+{% extends "base.html" %}
+{% from "_macros.html" import ic, il, empty %}
+{% set tags = {'entregable': 'Entregable', 'ticket': 'Ticket', 'alerta': 'Alerta', 'autorizacion': 'Autorización'} %}
+{% block heading %}Hola, {{ me.username }}{% endblock %}
+{% block lead %}Esto es lo que hay hoy en tu portal.{% endblock %}
+{% block action %}
+{% if me.role in ('consultant','forensic','sim_admin') %}<a class="btn" href="{{url_for('deliverable_new')}}">{{ ic('plus') }}Subir entregable</a>
+{% else %}<a class="btn" href="{{url_for('ticket_new')}}">{{ ic('plus') }}Nuevo ticket</a>{% endif %}
+{% endblock %}
+{% block body %}
+<section aria-labelledby="atencion">
+  <div class="sec-h"><h2 id="atencion">Lo que necesita tu atención</h2></div>
+  {% set todo = pending|default([]) %}
+  {% if todo %}
+  <ul class="pend">
+    {% for p in todo %}
+    <li>{% if p.tag %}<span class="sello sello-{{ p.tag }}">{{ tags.get(p.tag, p.tag) }}</span>{% endif %}<a href="{{ p.url }}"><span><b>{{ p.label }}</b>{% if p.detail %}<small>{{ p.detail }}</small>{% endif %}</span>{{ ic('arrow') }}</a></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  {{ empty('ok', 'Todo al día. No hay nada pendiente por ahora.') }}
+  {% endif %}
+</section>
+
+<section class="sec" aria-labelledby="numeros">
+  <div class="sec-h"><h2 id="numeros">En números</h2></div>
+  <div class="tiles">
+    <a class="tile" href="{{url_for('deliverables')}}"><span class="tile-n">{{ stats.deliverables }}</span><span class="tile-l">Entregables</span></a>
+    <a class="tile" href="{{url_for('tickets')}}"><span class="tile-n">{{ stats.tickets_open }}</span><span class="tile-l">Tickets abiertos</span></a>
+    <a class="tile" href="{{url_for('custody')}}"><span class="tile-n">{{ stats.evidence }}</span><span class="tile-l">Evidencias</span></a>
+    <a class="tile" href="{{url_for('authorizations')}}"><span class="tile-n">{{ stats.auth_pending }}</span><span class="tile-l">Autorizaciones pendientes</span></a>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="actividad">
+  <div class="sec-h"><h2 id="actividad">Actividad reciente</h2></div>
+  {% if events %}
+  <div class="ledger-wrap"><table class="ledger">
+    <thead><tr><th scope="col">Fecha</th><th scope="col">Evento</th><th scope="col">Detalle</th></tr></thead>
+    <tbody>{% for e in events %}<tr><td>{{ e.ts|dt }}</td><td class="mono">{{ e.event }}</td><td>{{ e.detail }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}
+  {{ empty('book', 'Todavía no hay actividad registrada.') }}
+  {% endif %}
+</section>
+
+<section class="sec">
+  {% if recovery_left < 3 %}
+  <div class="notice notice-warn">{{ ic('alert') }}<p>{% if recovery_left == 0 %}No te quedan códigos de recuperación.{% else %}Te {{ 'queda' if recovery_left == 1 else 'quedan' }} {{ recovery_left }} {{ 'código' if recovery_left == 1 else 'códigos' }} de recuperación.{% endif %} Si pierdes tu app y no tienes ninguno, un administrador tendrá que reiniciar tu verificación.</p></div>
+  {% else %}
+  <div class="notice">{{ ic('key') }}<p>Tienes {{ recovery_left }} códigos de recuperación guardados.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

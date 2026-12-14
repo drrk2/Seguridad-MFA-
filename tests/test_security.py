@@ -64,7 +64,7 @@ class Flow(Base):
         a = self.password_step(user="nadie").get_data(as_text=True)
         self.register()
         b = self.password_step(password="x" * 12).get_data(as_text=True)
-        msg = "Usuario o contrasena incorrectos."
+        msg = "Usuario o contraseña incorrectos."
         self.assertIn(msg, a)
         self.assertIn(msg, b)
 

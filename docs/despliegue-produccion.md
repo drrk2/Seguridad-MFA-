@@ -47,6 +47,9 @@ Con `localhost` Caddy usa su CA interna: el navegador mostrará una advertencia 
 Para un dominio real, el DNS debe apuntar al servidor y los puertos 80/443 estar abiertos.
 Sin Docker: `pip install -r requirements.txt`, exportar las variables y `python wsgi.py` (puerto `PORT`, 8000) detrás de tu propio proxy TLS con `SIM_TRUSTED_PROXIES=1`.
 
+## Modo demostración
+Variables `SIM_DEMO=1` (datos ficticios y cuentas de prueba en la pantalla de entrada) y `SIM_DEMO_SHOW_CODE=1` (muestra el código TOTP vigente). Se activan con `python setup.py --demo`. No usarlas con datos reales: muestran contraseñas y códigos en pantalla a propósito.
+
 ## Operación
 - **Respaldos**: volumen `/data` (`portal.db`) y las dos claves por separado. Perder `SIM_ENC_KEY` invalida todas las semillas.
 - **Rotación**: cambiar `SIM_SECRET_KEY` cierra todas las sesiones.

@@ -1,13 +1,49 @@
-{% extends "base.html" %}{% block cls %}wide{% endblock %}{% block body %}
-<h1>Usuarios</h1>
-<table><tr><th>Usuario</th><th>Rol</th><th>Cliente</th><th>2FA</th><th>Bloqueado hasta</th><th></th></tr>
-{% for r in rows %}<tr><td>{{r.username}}</td><td>{{r.role}}</td><td>{{r.client or ''}}</td><td>{{'sí' if r.totp_confirmed else 'no'}}</td><td>{% if r.locked_until %}{{r.locked_until|dt}}{% endif %}</td><td>
-<form class="inline" method="post" action="{{url_for('admin_reset2fa',uid=r.id)}}"><input type="hidden" name="csrf" value="{{csrf}}"><button class="inline secondary">Reiniciar 2FA</button></form>
-<form class="inline" method="post" action="{{url_for('admin_unlock',uid=r.id)}}"><input type="hidden" name="csrf" value="{{csrf}}"><button class="inline secondary">Desbloquear</button></form></td></tr>{% endfor %}</table>
-<h3>Nuevo usuario</h3><form method="post" action="{{url_for('admin_users')}}"><input type="hidden" name="csrf" value="{{csrf}}">
-<label>Usuario</label><input name="username" minlength="3" maxlength="32" required>
-<label>Contraseña inicial (mín. 12)</label><input type="password" name="password" minlength="12" required autocomplete="new-password">
-<label>Rol</label><select name="role" required>{% for r in roles %}<option value="{{r}}">{{r}}</option>{% endfor %}</select>
-<label>Cliente (solo roles de cliente)</label><select name="client_id"><option value="">—</option>{% for c in clients %}<option value="{{c.id}}">{{c.name}}</option>{% endfor %}</select>
-<button>Crear</button></form>
+{% extends "base.html" %}
+{% from "_macros.html" import empty, password %}
+{% block heading %}Usuarios{% endblock %}
+{% block lead %}Quién puede entrar al portal. Aquí también reinicias la verificación en dos pasos o desbloqueas una cuenta.{% endblock %}
+{% block body %}
+{% if rows %}
+{% if rows|length > 5 %}<div class="tools"><label class="sr" for="filtro">Filtrar usuarios</label><input id="filtro" type="search" placeholder="Buscar por usuario, rol o cliente" data-filter-table="#tabla-usuarios" class="js-only"></div>{% endif %}
+<div class="ledger-wrap"><table class="ledger" id="tabla-usuarios">
+  <thead><tr><th scope="col">Usuario</th><th scope="col">Rol</th><th scope="col">Cliente</th><th scope="col">Verificación</th><th scope="col">Bloqueado hasta</th><th scope="col"><span class="sr">Acciones</span></th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr><th scope="row">{{ r.username }}</th><td>{{ r.role|rol }}</td><td>{{ r.client or '' }}</td>
+    <td>{% if r.totp_confirmed %}<span class="sello sello-ok">Activa</span>{% else %}<span class="sello sello-pending">Sin activar</span>{% endif %}</td>
+    <td>{% if r.locked_until %}{{ r.locked_until|dt }}{% endif %}</td>
+    <td class="row-actions">
+      <form method="post" action="{{url_for('admin_reset2fa',uid=r.id)}}"><input type="hidden" name="csrf" value="{{csrf}}"><button class="btn btn-danger btn-sm" type="submit" data-confirm="¿Reiniciar la verificación en dos pasos de {{ r.username }}? Tendrá que activar su app otra vez.">Reiniciar 2FA</button></form>
+      <form method="post" action="{{url_for('admin_unlock',uid=r.id)}}"><input type="hidden" name="csrf" value="{{csrf}}"><button class="btn btn-sec btn-sm" type="submit" data-confirm="¿Desbloquear la cuenta de {{ r.username }}?">Desbloquear</button></form>
+    </td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+{{ empty('box', 'Todavía no hay usuarios.') }}
+{% endif %}
+
+<form class="panel form-wide sec" method="post" action="{{url_for('admin_users')}}">
+  <input type="hidden" name="csrf" value="{{csrf}}">
+  <h2>Nuevo usuario</h2>
+  <p class="help">La persona cambiará su contraseña y activará su app autenticadora al entrar por primera vez.</p>
+  <div class="grid2">
+    <div class="field">
+      <label for="username">Usuario</label>
+      <input id="username" name="username" minlength="3" maxlength="32" required autocomplete="off" autocapitalize="none" aria-describedby="u-help">
+      <p class="help" id="u-help">De 3 a 32 caracteres: letras, números o guion bajo.</p>
+    </div>
+    {{ password('password', 'password', 'Contraseña inicial', 'new-password', 'Mínimo 12 caracteres.', true, 12) }}
+    <div class="field">
+      <label for="role">Rol</label>
+      <select id="role" name="role" required>{% for r in roles %}<option value="{{r}}">{{ r|rol }}</option>{% endfor %}</select>
+    </div>
+    <div class="field">
+      <label for="client_id">Cliente</label>
+      <select id="client_id" name="client_id" aria-describedby="c-help"><option value="">Ninguno</option>{% for c in clients %}<option value="{{c.id}}">{{c.name}}</option>{% endfor %}</select>
+      <p class="help" id="c-help">Solo para los roles de cliente.</p>
+    </div>
+  </div>
+  <div class="actions"><button class="btn" type="submit">Crear usuario</button></div>
+</form>
 {% endblock %}

@@ -23,6 +23,7 @@ ROLES = ("client_admin", "client_reader", "consultant", "forensic", "sim_admin")
 STAFF = ("consultant", "forensic", "sim_admin")
 CLIENT = ("client_admin", "client_reader")
 SEVERITIES = ("low", "medium", "high", "critical")
+SEV_ES = {"low": "baja", "medium": "media", "high": "alta", "critical": "crítica"}
 TICKET_STATES = ("open", "in_progress", "closed")
 STORED_NAME = re.compile(r"^[0-9a-f]{32}\.bin$")
 
@@ -120,6 +121,51 @@ def dashboard(db, u):
             "auth_pending": count("authorizations", "AND status='pending'")}
 
 
+def pending_items(db, u, limit=8):
+    """What needs this user's attention, most urgent first: [{label, detail, url, tag}]."""
+    sev = "CASE severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END"
+    items = []
+
+    def add(rows, tag, label, detail, route, key="id"):
+        for r in rows:
+            items.append({"label": label(r), "detail": detail(r), "url": url_for(route, **{route_arg[route]: r[key]}),
+                          "tag": tag})
+
+    route_arg = {"deliverable_view": "did", "ticket_view": "tid", "authorization_view": "aid",
+                 "custody_view": "eid"}
+    if u["role"] in CLIENT:
+        cid = u["client_id"] if u["client_id"] is not None else -1
+        if u["role"] == "client_admin":
+            add(db.execute("SELECT * FROM authorizations WHERE client_id=? AND status='pending' ORDER BY ts DESC",
+                           (cid,)).fetchall(), "autorizacion", lambda r: f"Autorización: {r['title']}",
+                lambda r: "Necesita tu decisión", "authorization_view")
+        add(db.execute("SELECT * FROM deliverables d WHERE client_id=? AND NOT EXISTS ("
+                       "SELECT 1 FROM receipts r WHERE r.deliverable_id=d.id AND r.user_id=? AND r.kind='ack') "
+                       "ORDER BY ts DESC", (cid, u["id"])).fetchall(), "entregable",
+            lambda r: f"Informe: {r['title']} (versión {r['version']})",
+            lambda r: f"Publicado el {fmt_dt(r['ts'])}. Falta confirmar que lo recibiste.", "deliverable_view")
+        add(db.execute("SELECT * FROM tickets WHERE client_id=? AND status='open' ORDER BY ts DESC",
+                       (cid,)).fetchall(), "ticket", lambda r: f"Ticket: {r['title']}",
+            lambda r: f"Abierto el {fmt_dt(r['ts'])}", "ticket_view")
+    else:
+        add(db.execute(f"SELECT * FROM tickets WHERE kind='alert' AND status IN ('open','in_progress') "
+                       f"ORDER BY {sev}, ts LIMIT ?", (limit,)).fetchall(), "alerta",
+            lambda r: f"Alerta: {r['title']}", lambda r: f"Severidad {SEV_ES.get(r['severity'], r['severity'])}. Recibida el {fmt_dt(r['ts'])}",
+            "ticket_view")
+        who, args = ("", ()) if u["role"] == "sim_admin" else ("AND created_by=? ", (u["id"],))
+        add(db.execute(f"SELECT * FROM authorizations WHERE status='pending' {who}ORDER BY ts DESC LIMIT ?",
+                       (*args, limit)).fetchall(), "autorizacion", lambda r: f"Autorización: {r['title']}",
+            lambda r: "Espera la decisión del cliente", "authorization_view")
+        add(db.execute(f"SELECT * FROM tickets WHERE kind!='alert' AND status IN ('open','in_progress') "
+                       f"ORDER BY {sev}, ts DESC LIMIT ?", (limit,)).fetchall(), "ticket",
+            lambda r: f"Ticket: {r['title']}", lambda r: f"Severidad {SEV_ES.get(r['severity'], r['severity'])}. Abierto el {fmt_dt(r['ts'])}",
+            "ticket_view")
+        add(db.execute("SELECT * FROM evidence WHERE custodian_id=? ORDER BY ts DESC LIMIT ?",
+                       (u["id"], limit)).fetchall(), "evidencia", lambda r: f"Evidencia bajo tu custodia: {r['case_ref']}",
+            lambda r: r["description"][:80], "custody_view")
+    return items[:limit]
+
+
 def register(app, h):
     db, log, vault, current_user, require_auth = h.db, h.log, h.vault, h.current_user, h.require_auth
     files_dir = os.environ.get("SIM_FILES") or app.config["DB_PATH"] + ".files"
@@ -214,7 +260,7 @@ def register(app, h):
         if request.method == "POST":
             cid, title, up = pick_client(u), clean("title", 160), read_upload()
             if cid is None or not title or up is None:
-                flash("Cliente, título y archivo (no vacío) son obligatorios.", "error")
+                flash("Elige un cliente, escribe un título y adjunta un archivo que no esté vacío.", "error")
             else:
                 filename, data = up
                 ver = db().execute("SELECT COALESCE(MAX(version),0)+1 FROM deliverables "
@@ -293,7 +339,7 @@ def register(app, h):
             cid, title, body = pick_client(u), clean("title", 160), clean("body", 4000)
             sev = request.form.get("severity", "")
             if cid is None or not title or not body or sev not in SEVERITIES:
-                flash("Cliente, severidad, título y descripción son obligatorios.", "error")
+                flash("Elige un cliente y una severidad, y escribe un título y una descripción.", "error")
             else:
                 now = app.clock()
                 cur = db().execute("INSERT INTO tickets(client_id,kind,severity,title,body,created_by,ts,updated)"
@@ -388,7 +434,7 @@ def register(app, h):
         if request.method == "POST":
             cid, case, desc, up = pick_client(u), clean("case_ref", 80), clean("description", 2000), read_upload()
             if cid is None or not case or not desc or up is None:
-                flash("Cliente, caso, descripción y archivo de evidencia (no vacío) son obligatorios.", "error")
+                flash("Elige un cliente, escribe el caso y la descripción, y adjunta un archivo de evidencia que no esté vacío.", "error")
             else:
                 filename, data = up
                 cur = db().execute(
@@ -428,7 +474,7 @@ def register(app, h):
         target = db().execute("SELECT id FROM users WHERE id=? AND role IN ('forensic','consultant','sim_admin')",
                               (request.form.get("to", type=int),)).fetchone()
         if target is None or target["id"] == e["custodian_id"]:
-            flash("Destinatario inválido.", "error")
+            flash("Ese destinatario no es válido.", "error")
         else:
             db().execute("UPDATE evidence SET custodian_id=? WHERE id=?", (target["id"], eid))
             chain_add(eid, u["id"], "transfer", target["id"], clean("note", 500))
@@ -442,13 +488,13 @@ def register(app, h):
         e = get_or_404("evidence", eid, u)
         up = read_upload()
         if up is None:
-            flash("Sube el archivo a comparar.", "error")
+            flash("Sube el archivo que quieres comparar.", "error")
         else:
             same = hmac.compare_digest(sha256(up[1]), e["sha256"])
             chain_add(eid, u["id"], "verify_ok" if same else "verify_MISMATCH", note=f"sha256={sha256(up[1])}")
             log("evidence_verify", u["username"], f"id={eid} match={same}")
-            flash("El hash coincide: la evidencia no fue alterada." if same else
-                  "¡El hash NO coincide con el registrado!", "ok" if same else "error")
+            flash("El hash coincide: la evidencia no ha cambiado." if same else
+                  "El hash no coincide con el registrado. La evidencia pudo haber cambiado.", "ok" if same else "error")
         return redirect(url_for("custody_view", eid=eid))
 
     @app.get("/custody/<int:eid>/download")
@@ -485,7 +531,7 @@ def register(app, h):
                                              ("emergency_contact", 300))}
             start, end = parse_dt(request.form.get("window_start")), parse_dt(request.form.get("window_end"))
             if cid is None or not all(f.values()) or start is None or end is None or end <= start:
-                flash("Todos los campos son obligatorios y la ventana debe terminar después de iniciar.", "error")
+                flash("Llena todos los campos. La ventana debe terminar después de empezar.", "error")
             else:
                 terms = sha256(json.dumps([cid, f, start, end], sort_keys=True).encode())
                 cur = db().execute(
@@ -520,9 +566,9 @@ def register(app, h):
             abort(400)
         if h.locked(u) or not check_password_hash(u["pw_hash"], request.form.get("password", "")):
             h.register_fail(u, "reauth_fail")
-            flash("Contraseña incorrecta: la decisión no se registró.", "error")
+            flash("Contraseña incorrecta. Tu decisión no quedó registrada.", "error")
         elif decision == "accepted" and a["window_end"] <= app.clock():
-            flash("La ventana de trabajo ya terminó; solicita una nueva autorización.", "error")
+            flash("La ventana de trabajo ya terminó. Pide una autorización nueva.", "error")
         else:
             db().execute("UPDATE authorizations SET status=?,decided_by=?,decided_ts=? WHERE id=?",
                          (decision, u["id"], app.clock(), aid))
@@ -581,9 +627,9 @@ def register(app, h):
                 db().commit()
                 log("course_created", current_user()["username"], title)
             except sqlite3.IntegrityError:
-                flash("Ya existe un curso con ese nombre.", "error")
+                flash("Ya hay un curso con ese nombre.", "error")
         else:
-            flash("Título, descripción y horas (1-400) son obligatorios.", "error")
+            flash("Escribe un título, una descripción y las horas (de 1 a 400).", "error")
         return redirect(url_for("training"))
 
     @app.post("/training/enrollment/<int:eid>/complete")
@@ -617,16 +663,16 @@ def register(app, h):
             username, pw, role = clean("username", 32), request.form.get("password", ""), request.form.get("role")
             cid = request.form.get("client_id", type=int)
             if role in CLIENT and db().execute("SELECT 1 FROM clients WHERE id=?", (cid,)).fetchone() is None:
-                flash("Los usuarios de cliente requieren un cliente.", "error")
+                flash("Los usuarios de cliente necesitan un cliente.", "error")
             elif role not in ROLES or not (3 <= len(username) <= 32 and username.replace("_", "").isalnum()):
-                flash("Usuario (3-32, letras/números/_) y rol válidos son obligatorios.", "error")
+                flash("Escribe un usuario de 3 a 32 caracteres (letras, números o _) y elige un rol.", "error")
             elif len(pw) < 12:
                 flash("La contraseña inicial debe tener al menos 12 caracteres.", "error")
             else:
                 try:
                     app.create_user(username, pw, role, cid if role in CLIENT else None, must_change=True)
                     log("user_created", me["username"], f"{username} role={role}")
-                    flash(f"Usuario {username} creado; deberá cambiar su contraseña y activar el 2FA al entrar.", "ok")
+                    flash(f"Creamos al usuario {username}. Al entrar tendrá que cambiar su contraseña y activar el 2FA.", "ok")
                 except sqlite3.IntegrityError:
                     flash("Ese usuario ya existe.", "error")
         rows = db().execute("SELECT u.*, c.name AS client FROM users u LEFT JOIN clients c ON c.id=u.client_id "
@@ -644,7 +690,7 @@ def register(app, h):
         db().execute("DELETE FROM recovery WHERE user_id=?", (uid,))
         db().commit()
         log("2fa_reset", current_user()["username"], f"target={u['username']}")
-        flash(f"2FA de {u['username']} reiniciado: deberá enrolarse de nuevo.", "ok")
+        flash(f"Reiniciamos el 2FA de {u['username']}. Tendrá que activarlo otra vez.", "ok")
         return redirect(url_for("admin_users"))
 
     @app.post("/admin/users/<int:uid>/unlock")
