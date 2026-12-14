@@ -24,10 +24,19 @@ def shot(name):
     sys.exit(f"missing screenshot: {name}")
 
 
+def video(name):
+    p = os.path.join(HERE, "videos", name + ".mp4")
+    if not os.path.exists(p):
+        sys.exit(f"missing video: {name} (run presentacion/videos.py)")
+    with open(p, "rb") as f:
+        return "data:video/mp4;base64," + base64.b64encode(f.read()).decode()
+
+
 def main():
     with open(os.path.join(HERE, "deck.src.html"), encoding="utf-8") as f:
         html = f.read()
     html = re.sub(r"\{\{shot:([a-z0-9_-]+)\}\}", lambda m: shot(m.group(1)), html)
+    html = re.sub(r"\{\{video:([a-z0-9_-]+)\}\}", lambda m: video(m.group(1)), html)
     out = os.path.join(HERE, "presentacion.html")
     with open(out, "w", encoding="utf-8", newline="\n") as f:
         f.write(html)
