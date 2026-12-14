@@ -54,7 +54,7 @@ Sin Docker: `pip install -r requirements.txt`, exportar las variables y `python 
 
 ## Limitaciones conocidas (honestas)
 - SQLite, una instancia: suficiente para el portal piloto; para varias réplicas migrar a MySQL/PostgreSQL (el límite por IP y la bitácora ya viven en la BD).
-- No hay cambio ni restablecimiento de contraseña, ni regeneración de códigos de recuperación (se hace con un alta nueva por `manage.py`).
+- Hay cambio de contraseña en /password. No hay recuperación por correo.
 - No hay restablecimiento de contraseña por correo ni envío de correos: lo hace `sim_admin` (reinicio de 2FA / alta nueva).
 - Los archivos viven en `/data/portal.db.files` (cifrados con `SIM_ENC_KEY`); respaldar junto con la BD.
 - Este plan sigue siendo una propuesta de diseño: según el PSI, un control no está operando sin evidencia (ver reporte de pruebas).

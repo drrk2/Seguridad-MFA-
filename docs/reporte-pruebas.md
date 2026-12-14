@@ -45,3 +45,41 @@ capacitación, administración, cambio forzado de contraseña, CSRF en cargas, c
 
 ## Limitaciones conocidas
 Ver [despliegue-produccion.md](despliegue-produccion.md). Resueltas desde el prototipo: cookie Secure, semilla cifrada, límite por IP, códigos de recuperación.
+
+## Evidencias del ensayo local
+
+[Registro completo](pruebas.txt) • 33.430 segundos en Python 3.12.16. HTTPS temporal sin Docker.
+
+![login](evidencias/login.png)
+
+![verificar](evidencias/verificar.png)
+
+![panel](evidencias/panel.png)
+
+![clientes](evidencias/clientes.png)
+
+![usuarios](evidencias/usuarios.png)
+
+![rebote](evidencias/rebote.png)
+
+![error](evidencias/error.png)
+
+![acuse](evidencias/acuse.png)
+
+![permiso](evidencias/permiso.png)
+
+![custodia](evidencias/custodia.png)
+
+![tickets](evidencias/tickets.png)
+
+![curso](evidencias/curso.png)
+
+![404](evidencias/404.png)
+
+![reuso](evidencias/reuso.png)
+
+![bloqueo](evidencias/bloqueo.png)
+
+![audit](evidencias/audit.png)
+
+![pruebas](evidencias/pruebas.png)

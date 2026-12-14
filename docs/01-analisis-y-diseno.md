@@ -75,3 +75,15 @@ LOGIN (paso 1 de 2)            VERIFICACIÓN 2FA (paso 2 de 2)     PANEL PRINCIP
                                                                   +--------------------------+
 (Registro: usuario + clave -> pantalla de activación con QR y código de 6 dígitos)
 ```
+
+## Diagramas exportados y pantallas del ensayo
+
+![fig0](evidencias/fig0.png)
+
+![fig1](evidencias/fig1.png)
+
+![login](evidencias/login.png)
+
+![verificar](evidencias/verificar.png)
+
+![panel](evidencias/panel.png)

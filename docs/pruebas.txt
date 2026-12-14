@@ -1,0 +1,64 @@
+test_admin_creates_user_must_change_password (test_portal.Portal.test_admin_creates_user_must_change_password) ... ok
+test_admin_only_pages (test_portal.Portal.test_admin_only_pages) ... ok
+test_alert_api (test_portal.Portal.test_alert_api) ... ok
+test_alert_api_disabled_without_token (test_portal.Portal.test_alert_api_disabled_without_token) ... ok
+test_authorization_acceptance_requires_client_admin_and_password (test_portal.Portal.test_authorization_acceptance_requires_client_admin_and_password) ... ok
+test_authorization_validation_and_revoke (test_portal.Portal.test_authorization_validation_and_revoke) ... ok
+test_client_cannot_open_ticket_for_other_client (test_portal.Portal.test_client_cannot_open_ticket_for_other_client) ... ok
+test_client_cannot_publish (test_portal.Portal.test_client_cannot_publish) ... ok
+test_client_cannot_see_other_client_deliverable (test_portal.Portal.test_client_cannot_see_other_client_deliverable) ... ok
+test_custody_chain_transfer_and_verify (test_portal.Portal.test_custody_chain_transfer_and_verify) ... ok
+test_custody_permissions (test_portal.Portal.test_custody_permissions) ... ok
+test_custody_tamper_detected (test_portal.Portal.test_custody_tamper_detected) ... ok
+test_empty_upload_rejected (test_portal.Portal.test_empty_upload_rejected) ... ok
+test_expired_window_cannot_be_accepted (test_portal.Portal.test_expired_window_cannot_be_accepted) ... ok
+test_file_is_encrypted_on_disk (test_portal.Portal.test_file_is_encrypted_on_disk) ... /workspace/scratch/ee0840ec91ff/proyecto-2fa/tests/test_portal.py:103: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmp5_6upah6.db.files/e994f40b06b9f0733d86dc8c87c261e3.bin'>
+  raw = open(os.path.join(self.path + ".files", stored), "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_html_is_escaped (test_portal.Portal.test_html_is_escaped) ... ok
+test_large_body_on_normal_route_rejected (test_portal.Portal.test_large_body_on_normal_route_rejected) ... ok
+test_must_change_password_blocks_modules (test_portal.Portal.test_must_change_password_blocks_modules) ... ok
+test_password_change_rules (test_portal.Portal.test_password_change_rules) ... ok
+test_publish_download_hash_and_receipt (test_portal.Portal.test_publish_download_hash_and_receipt) ... ok
+test_reset_2fa (test_portal.Portal.test_reset_2fa) ... ok
+test_tampered_file_is_detected (test_portal.Portal.test_tampered_file_is_detected) ... /workspace/scratch/ee0840ec91ff/proyecto-2fa/tests/test_portal.py:128: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpbqio0z54.db.files/57893e99724ca80653bd1e958ba9595a.bin'>
+  data = self.app.vault.decrypt(open(path, "rb").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/workspace/scratch/ee0840ec91ff/proyecto-2fa/tests/test_portal.py:129: ResourceWarning: unclosed file <_io.BufferedWriter name='/tmp/tmpbqio0z54.db.files/57893e99724ca80653bd1e958ba9595a.bin'>
+  open(path, "wb").write(self.app.vault.encrypt(data + b"x"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_ticket_flow_and_isolation (test_portal.Portal.test_ticket_flow_and_isolation) ... ok
+test_training (test_portal.Portal.test_training) ... ok
+test_unauthenticated_and_pending_blocked_everywhere (test_portal.Portal.test_unauthenticated_and_pending_blocked_everywhere) ... ok
+test_upload_requires_csrf (test_portal.Portal.test_upload_requires_csrf) ... ok
+test_versions_increment (test_portal.Portal.test_versions_increment) ... ok
+test_enroll_shows_ten_recovery_codes (test_production.Production.test_enroll_shows_ten_recovery_codes) ... ok
+test_healthz (test_production.Production.test_healthz) ... ok
+test_idle_session_expires (test_production.Production.test_idle_session_expires) ... ok
+test_ip_throttle (test_production.Production.test_ip_throttle) ... ok
+test_production_config (test_production.Production.test_production_config) ... ok
+test_production_requires_secrets (test_production.Production.test_production_requires_secrets) ... ok
+test_recovery_code_is_single_use (test_production.Production.test_recovery_code_is_single_use) ... ok
+test_seed_encrypted_at_rest (test_production.Production.test_seed_encrypted_at_rest) ... ok
+test_audit_trail_records_events (test_security.Attacks.test_audit_trail_records_events) ... ok
+test_bruteforce_locks_account (test_security.Attacks.test_bruteforce_locks_account) ... ok
+test_code_reuse_is_rejected (test_security.Attacks.test_code_reuse_is_rejected) ... ok
+test_direct_url_skipping_step_2 (test_security.Attacks.test_direct_url_skipping_step_2) ... ok
+test_direct_url_without_login (test_security.Attacks.test_direct_url_without_login) ... ok
+test_expired_code (test_security.Attacks.test_expired_code) ... ok
+test_forged_cookie_is_rejected (test_security.Attacks.test_forged_cookie_is_rejected) ... ok
+test_missing_csrf_rejected (test_security.Attacks.test_missing_csrf_rejected) ... ok
+test_pending_session_expires (test_security.Attacks.test_pending_session_expires) ... ok
+test_wrong_code (test_security.Attacks.test_wrong_code) ... ok
+test_full_login_two_factors (test_security.Flow.test_full_login_two_factors) ... ok
+test_unknown_user_same_message (test_security.Flow.test_unknown_user_same_message) ... ok
+test_wrong_password_no_session (test_security.Flow.test_wrong_password_no_session) ... ok
+test_rejects_non_numeric_and_short (test_security.Totp.test_rejects_non_numeric_and_short) ... ok
+test_rfc6238_vector (test_security.Totp.test_rfc6238_vector) ... ok
+
+----------------------------------------------------------------------
+Ran 50 tests in 33.430s
+
+OK

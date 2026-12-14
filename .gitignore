@@ -4,3 +4,10 @@ __pycache__/
 session.key
 enc.key
 .env
+
+*.key
+*.db*
+*.pem
+.env.*
+!.env.example
+*.pyc
